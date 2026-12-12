@@ -152,14 +152,6 @@ class PurchyRepository(private val dao: PurchyDao) {
     suspend fun saveManualToken(token: PurchyToken): Boolean = withContext(Dispatchers.IO) {
         val cleanPurchy = token.purchyNo.replace(Regex("^(?:#?MILL[-\\s]*|#)", RegexOption.IGNORE_CASE), "").trim()
         val existing = dao.findDuplicateByNumbers(cleanPurchy, token.weightReceiptNo ?: "")
-            ?: if (token.growerCode.isNotBlank()) {
-                dao.findDuplicateByGrowerDateWeight(
-                    growerCode = token.growerCode,
-                    dateStr = token.issueDateStr ?: "",
-                    weight = token.allottedWeightNumber ?: 0.0,
-                    receiptNo = cleanPurchy
-                )
-            } else null
 
         if (existing != null) {
             val updated = token.copy(

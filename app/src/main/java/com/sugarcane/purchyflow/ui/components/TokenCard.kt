@@ -37,7 +37,9 @@ import androidx.compose.material.icons.filled.LocationOn
 import androidx.compose.material.icons.filled.Person
 import androidx.compose.material.icons.filled.Receipt
 import androidx.compose.material.icons.filled.Scale
+import androidx.compose.material.icons.filled.Warning
 import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
@@ -202,20 +204,21 @@ fun TokenCard(
                 modifier = Modifier.weight(1f),
                 verticalArrangement = Arrangement.spacedBy(5.dp)
             ) {
-                // Row 1: Grower Name (Single Line) + Soft Date Pill (Right)
+                // Row 1: Grower Name (up to 2 lines) + Soft Date Pill (Right)
                 Row(
                     modifier = Modifier.fillMaxWidth(),
                     horizontalArrangement = Arrangement.SpaceBetween,
-                    verticalAlignment = Alignment.CenterVertically
+                    verticalAlignment = Alignment.Top
                 ) {
                     Text(
                         text = cleanGrowerName,
                         style = MaterialTheme.typography.titleMedium.copy(
                             fontSize = 15.5.sp,
-                            fontWeight = FontWeight.Bold
+                            fontWeight = FontWeight.Bold,
+                            lineHeight = 20.sp
                         ),
                         color = WhatsAppTextPrimary,
-                        maxLines = 1,
+                        maxLines = 2,
                         overflow = TextOverflow.Ellipsis,
                         modifier = Modifier.weight(1f)
                     )
@@ -261,14 +264,37 @@ fun TokenCard(
                     "Purchy #${token.purchyNo}$codePart"
                 }
 
-                Text(
-                    text = idText,
-                    fontSize = 12.5.sp,
-                    fontWeight = FontWeight.Medium,
-                    color = WhatsAppTextSecondary,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis
-                )
+                if (isDispatched && isLinkedWithToken) {
+                    Column(verticalArrangement = Arrangement.spacedBy(1.dp)) {
+                        Text(
+                            text = "Purchy #${token.purchyNo}",
+                            fontSize = 12.5.sp,
+                            fontWeight = FontWeight.Medium,
+                            color = WhatsAppTextSecondary,
+                            maxLines = 1,
+                            softWrap = false,
+                            overflow = TextOverflow.Ellipsis
+                        )
+                        Text(
+                            text = "Mill Slip #$cleanReceipt",
+                            fontSize = 12.sp,
+                            fontWeight = FontWeight.SemiBold,
+                            color = DispatchedTeal,
+                            maxLines = 1,
+                            softWrap = false,
+                            overflow = TextOverflow.Ellipsis
+                        )
+                    }
+                } else {
+                    Text(
+                        text = idText,
+                        fontSize = 12.5.sp,
+                        fontWeight = FontWeight.Medium,
+                        color = WhatsAppTextSecondary,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis
+                    )
+                }
 
                 // Row 3: Status / Weight Badge (Left) + Expand Chevron (Right)
                 Row(
@@ -400,6 +426,7 @@ fun TokenCard(
                                         Row(
                                             verticalAlignment = Alignment.CenterVertically,
                                             modifier = Modifier
+                                                .weight(1f)
                                                 .clip(RoundedCornerShape(6.dp))
                                                 .clickable {
                                                     val cm = context.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
@@ -409,9 +436,12 @@ fun TokenCard(
                                         ) {
                                             Text(
                                                 text = "Purchy #${token.purchyNo}",
-                                                fontSize = 13.sp,
+                                                fontSize = 12.5.sp,
                                                 fontWeight = FontWeight.Bold,
-                                                color = SugarcaneGreenPrimary
+                                                color = SugarcaneGreenPrimary,
+                                                maxLines = 1,
+                                                softWrap = false,
+                                                overflow = TextOverflow.Ellipsis
                                             )
                                             Spacer(modifier = Modifier.width(4.dp))
                                             Icon(
@@ -422,12 +452,25 @@ fun TokenCard(
                                             )
                                         }
 
-                                        Text(
-                                            text = "Allotted: ${token.allottedWeight}",
-                                            fontSize = 12.5.sp,
-                                            fontWeight = FontWeight.Bold,
-                                            color = TextPrimary
-                                        )
+                                        if (token.allottedWeight.isNotBlank()) {
+                                            Spacer(modifier = Modifier.width(6.dp))
+                                            Box(
+                                                modifier = Modifier
+                                                    .clip(RoundedCornerShape(6.dp))
+                                                    .background(Color.White)
+                                                    .border(1.dp, Color(0xFFBBF7D0), RoundedCornerShape(6.dp))
+                                                    .padding(horizontal = 6.dp, vertical = 2.dp)
+                                            ) {
+                                                Text(
+                                                    text = token.allottedWeight,
+                                                    fontSize = 11.5.sp,
+                                                    fontWeight = FontWeight.Bold,
+                                                    color = TextPrimary,
+                                                    maxLines = 1,
+                                                    softWrap = false
+                                                )
+                                            }
+                                        }
                                     }
 
                                     Row(
@@ -887,39 +930,63 @@ fun TokenCard(
         }
     }
 
-    // Confirmation Dialog before deletion
-            if (showDeleteDialog) {
+    // Warning Confirmation Dialog before deleting/archiving any record
+    if (showDeleteDialog) {
         AlertDialog(
             onDismissRequest = { showDeleteDialog = false },
+            containerColor = Color.White,
+            shape = RoundedCornerShape(20.dp),
+            icon = {
+                Box(
+                    modifier = Modifier
+                        .size(48.dp)
+                        .clip(CircleShape)
+                        .background(Color(0xFFFEE2E2)),
+                    contentAlignment = Alignment.Center
+                ) {
+                    Icon(
+                        imageVector = Icons.Default.Warning,
+                        contentDescription = "Delete Warning",
+                        tint = Color(0xFFDC2626),
+                        modifier = Modifier.size(26.dp)
+                    )
+                }
+            },
             title = {
                 Text(
-                    text = "Archive Message Record?",
-                    fontSize = 17.sp,
-                    fontWeight = FontWeight.Bold
+                    text = "Warning: Delete Record?",
+                    fontSize = 18.sp,
+                    fontWeight = FontWeight.Bold,
+                    color = Color(0xFF0F172A),
+                    textAlign = androidx.compose.ui.text.style.TextAlign.Center
                 )
             },
             text = {
                 Text(
-                    text = "Are you sure you want to remove Purchy ${token.purchyNo} for $cleanGrowerName? This will safely archive the record to preserve financial and audit integrity without accidental data loss.",
+                    text = "You are about to delete Purchy #${token.purchyNo} for $cleanGrowerName.\n\nThis record will be removed from your active ledger (kept archived for audit safety). Please make sure you no longer need it here.",
                     fontSize = 13.5.sp,
                     color = TextSecondary,
-                    lineHeight = 18.sp
+                    lineHeight = 19.sp
                 )
             },
             confirmButton = {
-                TextButton(
+                Button(
                     onClick = {
                         showDeleteDialog = false
                         onDelete()
                     },
-                    colors = ButtonDefaults.textButtonColors(contentColor = UrgencyRed)
+                    colors = ButtonDefaults.buttonColors(
+                        containerColor = Color(0xFFDC2626),
+                        contentColor = Color.White
+                    ),
+                    shape = RoundedCornerShape(10.dp)
                 ) {
-                    Text("Archive", fontSize = 14.sp, fontWeight = FontWeight.Bold)
+                    Text("Yes, Delete", fontSize = 13.5.sp, fontWeight = FontWeight.Bold)
                 }
             },
             dismissButton = {
                 TextButton(onClick = { showDeleteDialog = false }) {
-                    Text("Cancel", fontSize = 14.sp)
+                    Text("Cancel", fontSize = 13.5.sp, fontWeight = FontWeight.SemiBold, color = Color(0xFF475569))
                 }
             }
         )

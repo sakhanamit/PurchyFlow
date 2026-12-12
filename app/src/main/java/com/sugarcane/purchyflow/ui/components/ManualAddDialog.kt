@@ -375,22 +375,22 @@ fun ManualAddDialog(
                                 viewModel.saveScannedReceipt(scanned, context)
                             } else {
                                 // Save as Active Cane Token
-                                val effectiveWeight = weightVal ?: 45.0
+                                val effectiveWeight = weightVal ?: 0.0
                                 val newToken = PurchyToken(
                                     purchyNo = cleanReceipt,
                                     growerName = cleanName,
                                     growerCode = growerCode.trim().ifEmpty { "5501/0" },
                                     ugc = "",
-                                    caneType = "GENERAL",
-                                    fc = "1/1",
-                                    allottedWeight = "${effectiveWeight.toInt()}ql",
+                                    caneType = "",
+                                    fc = "",
+                                    allottedWeight = if (effectiveWeight > 0.0) "${effectiveWeight.toInt()}ql" else "",
                                     allottedWeightNumber = effectiveWeight,
                                     issueDateStr = dateStr.trim(),
                                     issueDateEpochMs = dateEpoch,
                                     validUntilStr = dateStr.trim(),
                                     validUntilEpochMs = dateEpoch + (72 * 3600 * 1000L),
-                                    society = "Mill",
-                                    centre = "Centre",
+                                    society = "",
+                                    centre = "",
                                     status = TokenStatus.ACTIVE,
                                     rawTokenMessage = "Manual Entry: $cleanName, Purchy:$cleanReceipt"
                                 )

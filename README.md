@@ -1,16 +1,16 @@
 <div align="center">
 
-<img src="purchyflow_logo.png" alt="PurchyFlow Logo" width="128" />
+<img src="purchyflow_logo.png" alt="PurchyFlow PF Logo" width="124" />
 
 # PurchyFlow
 
 **Smart Sugarcane Token & Mill Dispatch Manager for Indian Farmers**  
 *आधुनिक गन्ना किसान और मिल तौल प्रबंधन ऐप*
 
-[![Download APK](https://img.shields.io/badge/Download_APK-v1.1.4-059669?style=for-the-badge&logo=android&logoColor=white)](https://github.com/sakhanamit/PurchyFlow/raw/main/PurchyFlow-release.apk)
+[![Download APK](https://img.shields.io/badge/Download_APK-v1.2.0-059669?style=for-the-badge&logo=android&logoColor=white)](https://github.com/sakhanamit/PurchyFlow/raw/main/PurchyFlow-release.apk)
 [![Website](https://img.shields.io/badge/Website-sakhanamit.github.io-064E3B?style=for-the-badge&logo=githubpages&logoColor=white)](https://sakhanamit.github.io/PurchyFlow/)
-[![Platform](https://img.shields.io/badge/Android-8.0%2B-3DDC84?style=for-the-badge&logo=android&logoColor=white)](#-download--install)
-[![Offline First](https://img.shields.io/badge/Offline_First-No_Internet_Permission-0F172A?style=for-the-badge)](#-privacy--security)
+[![Release Notes](https://img.shields.io/badge/Release_Notes-v1.2.0-0F172A?style=for-the-badge)](RELEASE_NOTES.md)
+[![Android](https://img.shields.io/badge/Android-8.0%2B-3DDC84?style=for-the-badge&logo=android&logoColor=white)](#-download--install)
 
 </div>
 
@@ -18,30 +18,53 @@
 
 ## 📥 Download & Install
 
-Get the latest signed release APK directly on your Android phone (Android 8.0+):
-
-- **Direct One-Click APK Download:** [**Download PurchyFlow v1.1.4 APK**](https://github.com/sakhanamit/PurchyFlow/raw/main/PurchyFlow-release.apk)
+- **One-Click Latest APK Download:** [**Download PurchyFlow v1.2.0 APK**](https://github.com/sakhanamit/PurchyFlow/raw/main/PurchyFlow-release.apk)
+- **Versioned APK:** [PurchyFlow-v1.2.0-release.apk](https://github.com/sakhanamit/PurchyFlow/raw/main/PurchyFlow-v1.2.0-release.apk)
 - **Official Landing Page:** [https://sakhanamit.github.io/PurchyFlow/](https://sakhanamit.github.io/PurchyFlow/)
+- **Release Notes:** [RELEASE_NOTES.md](RELEASE_NOTES.md)
 - **In-App Updates:** Open **⋮ Menu → Update App (GitHub)** inside PurchyFlow for one-click APK updates anytime.
 
 ---
 
 ## 🌾 Overview
 
-**PurchyFlow** is an offline-first Android app built for sugarcane growers, harvesting coordinators, and mill transport operators. It replaces messy SMS inboxes and paper slips with a clean, encrypted operational ledger:
+**PurchyFlow** is an offline-first, encrypted Android ledger built for sugarcane growers, harvesting coordinators, and mill transport operators. Replace cluttered SMS inboxes and fragile paper slips with a fast, reliable workflow:
 
-- **Never Miss a 2-Day Purchy Deadline:** Active tokens are automatically sorted in **FIFO (First-In, First-Out)** order by expiration urgency.
-- **Auto-Match Mill Weighments:** Matches `CANEDEPTT` tokens with sugar mill weighbridge receipts across ERP code formatting differences.
-- **Zero Cloud Tracking:** Runs 100% locally on your device with **no `INTERNET` permission** in the app manifest.
+- **Never Miss a 2-Day Purchy Deadline:** Active tokens are sorted strictly in **FIFO (First-In, First-Out)** order by expiration urgency.
+- **Auto-Match Mill Weighments:** Correlates `CANEDEPTT` tokens with sugar mill weighbridge receipts across ERP code formatting variations.
+- **100% Offline & Private:** Zero `INTERNET` permission in the app manifest — your grower and weighment records never leave your phone.
 
 ---
 
-## ✨ What's New in v1.1.4
+## ✨ What's New in v1.2.0
 
-- 🎨 **Modern Editorial UI:** Refreshed emerald gradient header, glassmorphic season weight pill, squircle search bar, and clean 3-row `TokenCard` hierarchy.
-- 🔄 **One-Click GitHub Update:** Added **Update App (GitHub)** in the app menu to download the latest APK directly.
-- 📊 **Reliable Excel Round-Trip Import/Export:** Clean `.xlsx`, `.csv`, and `.pdf` season reports that re-import accurately without column scrambling.
-- 🔐 **SQLCipher 4.6.1 & Biometric Lock:** Encrypted local Room database protected by Android Keystore AES-256-GCM and Biometric/PIN lock.
+- 🆕 **New `PF` Monogram Logo:** Clean, bold **PF** geometric monogram across launcher icons, in-app header, Welcome Guide, and App Lock screen.
+- 🚀 **Animated Launch Splash Screen:** Seamless deep forest emerald startup screen featuring the new **PF** logo with zero white flash.
+- ⚠️ **Delete Warning Confirmation:** Prominent red warning dialog (`Warning: Delete Record?`) before archiving any token or receipt.
+- 📱 **Different SIM Guidance:** Clear advisory cards explaining how to add records manually (`+`, SMS Paste, or Excel Import) when using a mobile number different from the Cane Department SMS SIM.
+- 🛠️ **Manual Token Overwrite Fix:** Fixed an issue where newly entered manual token numbers could be overwritten by older expired/archived tokens; removed hardcoded defaults (`45.0`, `"GENERAL"`, `"Deoband"`, `"100"`).
+- 🧩 **Improved TokenCard Layout:** Full 2-line grower names, separate untruncated `Purchy #...` and `Mill Slip #...` rows, and crisp non-wrapping weight pill badges.
+
+See full changelog in [RELEASE_NOTES.md](RELEASE_NOTES.md).
+
+---
+
+## 🧩 Complete Feature Set
+
+| Feature | Description |
+| :--- | :--- |
+| **🎫 Active `TOKEN` Queue (FIFO)** | Shows valid unexpired tokens ordered by urgency (`Expiring Today`, `1–2 Days Left`, `2+ Days Left`). |
+| **⚖️ `DISPATCHED` Mill Receipts** | Live cumulative tonnage (`ql`), A–Z grower sorting, date filters, and dynamic grower chips. |
+| **🔍 `AUDIT` Tab (Expired Tokens)** | Automatically flags expired tokens without a matching mill receipt for reconciliation. |
+| **🔗 Fuzzy Correlation Engine** | Matches tokens and weighments across ERP leading zeros, separators, UGC suffixes, and queue date windows. |
+| **📷 On-Device OCR Slip Scanner** | Scan physical paper weighbridge slips using your camera or gallery via Google ML Kit. |
+| **📥 Selective SMS & Notification Sync** | Review detected messages, filter by status, and sync selectively without duplicates. |
+| **✍️ Manual Entry & SMS Paste** | Add tokens or receipts manually anytime — ideal when using a different SIM number. |
+| **📊 Excel, CSV & PDF Reports** | Export clean season ledgers and re-import exported `.xlsx` sheets accurately without scrambling. |
+| **🔄 One-Click GitHub Updates** | Update directly from **⋮ Menu → Update App (GitHub)** without Play Store accounts. |
+| **⚠️ Safe Delete & Unlink Warnings** | Confirmation dialogs safeguard financial and audit records against accidental removal. |
+| **🔐 Encrypted Offline Security** | SQLCipher (`4.6.1`), Android Keystore AES-256-GCM, Biometric/PIN lock, and **no `INTERNET` permission**. |
+| **🚀 Branded Startup Splash** | Instant deep emerald launch experience with animated **PF** monogram logo. |
 
 ---
 
@@ -53,36 +76,18 @@ Get the latest signed release APK directly on your Android phone (Android 8.0+):
 
 ---
 
-## 🧩 Core Features
-
-- **🎫 `TOKEN` Tab (Active Queue):** Shows only valid, unexpired tokens sorted by expiry (`Expiring Today`, `1–2 Days Left`, `2+ Days Left`).
-- **⚖️ `DISPATCHED` Tab (Mill Receipts):** Live total net weight counter (`ql`), A–Z grower sorting, date filters, and one-touch grower chips.
-- **🔍 `AUDIT` Tab (Expired & Unmatched):** Flags expired tokens without a matching mill receipt so no quota slips through the cracks.
-- **📷 On-Device OCR Slip Scanner:** Scan physical paper weighbridge slips via camera or gallery using Google ML Kit.
-- **📥 Selective SMS & Notification Sync:** Review and import cane messages selectively without duplicates.
-
----
-
-## 🔒 Privacy & Security
-
-- **100% Offline-First:** `android.permission.INTERNET` is strictly excluded from [AndroidManifest.xml](app/src/main/AndroidManifest.xml).
-- **Encrypted Storage:** Local database encrypted via SQLCipher (`4.6.1`) with hardware-backed Android Keystore keys.
-- **Zero Analytics or Ads:** No third-party tracking SDKs, telemetry, or cloud uploads.
-
----
-
 ## 🛠️ Build from Source
 
-Requires **Android Studio Ladybug+**, **JDK 17**, and **Android SDK 37** (`minSdk 26`, `targetSdk 36`).
+Requires **Android Studio Ladybug+**, **JDK 17**, **Gradle 8.13**, and **Android SDK 37** (`minSdk 26`, `targetSdk 36`).
 
 ```bash
 git clone https://github.com/sakhanamit/PurchyFlow.git
 cd PurchyFlow
 
-# Run unit tests
+# Run all 29 unit tests
 ./gradlew testDebugUnitTest
 
-# Build release APK
+# Build signed release APK
 ./gradlew assembleRelease
 ```
 

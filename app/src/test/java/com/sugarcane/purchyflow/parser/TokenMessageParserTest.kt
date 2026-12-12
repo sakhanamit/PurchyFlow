@@ -163,7 +163,7 @@ class TokenMessageParserTest {
         assertEquals(45.0, parsed.allottedWeightNumber, 0.001)
         assertEquals("15/11/2026", parsed.issueDateStr)
         assertEquals("17/11/2026", parsed.validUntilStr)
-        assertEquals("Deoband", parsed.society)
+        assertEquals("", parsed.society)
     }
 
     @Test

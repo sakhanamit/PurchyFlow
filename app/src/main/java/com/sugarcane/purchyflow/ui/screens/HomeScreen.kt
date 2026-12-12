@@ -183,8 +183,8 @@ fun HomeScreen(
                             contentDescription = "PurchyFlow Logo",
                             modifier = Modifier
                                 .size(40.dp)
-                                .clip(CircleShape)
-                                .border(1.5.dp, Color(0xFFFBBF24), CircleShape)
+                                .clip(RoundedCornerShape(12.dp))
+                                .border(1.dp, Color(0x556EE7B7), RoundedCornerShape(12.dp))
                         )
 
                         Spacer(modifier = Modifier.width(10.dp))
@@ -193,18 +193,20 @@ fun HomeScreen(
                             Text(
                                 text = "PurchyFlow",
                                 style = MaterialTheme.typography.titleLarge.copy(
-                                    fontWeight = FontWeight.Bold,
+                                    fontWeight = FontWeight.ExtraBold,
                                     color = Color.White,
-                                    fontSize = 19.5.sp
+                                    fontSize = 19.sp
                                 )
                             )
                             Text(
-                                text = "Sugarcane Grower & Mill Dispatch",
+                                text = "Token & Mill Dispatch",
                                 style = MaterialTheme.typography.labelSmall.copy(
-                                    color = Color(0xFFB2DFDB),
-                                    fontSize = 11.5.sp,
-                                    fontWeight = FontWeight.Normal
-                                )
+                                    color = Color(0xFFA7F3D0),
+                                    fontSize = 11.sp,
+                                    fontWeight = FontWeight.Medium
+                                ),
+                                maxLines = 1,
+                                softWrap = false
                             )
                         }
                     }
@@ -878,8 +880,9 @@ fun HomeScreen(
                             painter = painterResource(id = R.drawable.ic_purchyflow_logo),
                             contentDescription = "PurchyFlow Emblem",
                             modifier = Modifier
-                                .size(68.dp)
-                                .clip(CircleShape)
+                                .size(72.dp)
+                                .clip(RoundedCornerShape(20.dp))
+                                .border(1.dp, Color(0x22064E3B), RoundedCornerShape(20.dp))
                         )
 
                         Spacer(modifier = Modifier.height(16.dp))
@@ -940,6 +943,37 @@ fun HomeScreen(
                                 fontSize = 13.5.sp,
                                 fontWeight = FontWeight.Bold
                             )
+                        }
+
+                        if (selectedTab == 0 || selectedTab == 2) {
+                            Spacer(modifier = Modifier.height(14.dp))
+                            Surface(
+                                color = Color(0xFFFFFBEB),
+                                shape = RoundedCornerShape(12.dp),
+                                border = BorderStroke(1.dp, Color(0xFFFDE68A)),
+                                modifier = Modifier.fillMaxWidth()
+                            ) {
+                                Row(
+                                    modifier = Modifier.padding(horizontal = 12.dp, vertical = 10.dp),
+                                    verticalAlignment = Alignment.Top
+                                ) {
+                                    Icon(
+                                        imageVector = Icons.Default.Info,
+                                        contentDescription = null,
+                                        tint = Color(0xFFB45309),
+                                        modifier = Modifier
+                                            .size(16.dp)
+                                            .padding(top = 1.dp)
+                                    )
+                                    Spacer(modifier = Modifier.width(8.dp))
+                                    Text(
+                                        text = "Not using the mobile number that receives Cane Department SMS? Please add your tokens and receipts manually using the + button, SMS Paste, or Excel Import.",
+                                        fontSize = 11.5.sp,
+                                        lineHeight = 16.sp,
+                                        color = Color(0xFF92400E)
+                                    )
+                                }
+                            }
                         }
                         }
                     }

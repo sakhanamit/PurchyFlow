@@ -178,7 +178,7 @@ object TokenMessageParser {
 
             // 4. Cane Type: Value after Type:
             val typeMatcher = TOKEN_TYPE_PATTERN.matcher(text)
-            val caneType = if (typeMatcher.find()) typeMatcher.group(1)?.trim().orEmpty() else "GENERAL"
+            val caneType = if (typeMatcher.find()) typeMatcher.group(1)?.trim().orEmpty() else ""
 
             // 5. Purchy No.: Value after Purchy: (Primary Key)
             val purchyMatcher = TOKEN_PURCHY_PATTERN.matcher(text)
@@ -216,14 +216,14 @@ object TokenMessageParser {
                     caneType = caneType,
                     purchyNo = purchyNo,
                     fc = fc,
-                    allottedWeight = allottedWeight.ifEmpty { "${numericWeight}ql" },
+                    allottedWeight = allottedWeight.ifEmpty { if (numericWeight > 0) "${numericWeight}ql" else "" },
                     allottedWeightNumber = numericWeight,
                     issueDateStr = issueDateStr,
                     issueDateEpochMs = parsedDate.time,
                     validUntilStr = validUntilStr,
                     validUntilEpochMs = validUntilEpochMs,
-                    society = society.ifEmpty { "Deoband" },
-                    centre = centre.ifEmpty { "100" },
+                    society = society,
+                    centre = centre,
                     rawMessage = rawMessage
                 )
             }
@@ -302,8 +302,8 @@ object TokenMessageParser {
                 }
             }
             if (numericWeight <= 0.0) {
-                allottedWeight = "45ql"
-                numericWeight = 45.0
+                allottedWeight = ""
+                numericWeight = 0.0
             }
 
             // 4. Extract Date
@@ -314,18 +314,18 @@ object TokenMessageParser {
 
             // 5. Extract Cane Type
             val caneTypeMatcher = NLP_CANE_TYPE_PATTERN.matcher(text)
-            val caneType = if (caneTypeMatcher.find()) (caneTypeMatcher.group(1) ?: "").uppercase(Locale.ROOT) else "E-RATOON"
+            val caneType = if (caneTypeMatcher.find()) (caneTypeMatcher.group(1) ?: "").uppercase(Locale.ROOT) else ""
 
             // 6. Extract Fortnight/Column (FC)
             val fcMatcher = NLP_FC_PATTERN.matcher(text)
-            val fc = if (fcMatcher.find()) fcMatcher.group(1).orEmpty() else "1/2"
+            val fc = if (fcMatcher.find()) fcMatcher.group(1).orEmpty() else ""
 
             // 7. Extract Society / Mill
             val socMatcher = NLP_SOC_PATTERN.matcher(text)
             val society = if (socMatcher.find()) {
-                val rawSoc = socMatcher.group(1) ?: "Deoband"
+                val rawSoc = socMatcher.group(1) ?: ""
                 rawSoc.lowercase(Locale.ROOT).replaceFirstChar { if (it.isLowerCase()) it.titlecase(Locale.ROOT) else it.toString() }
-            } else "Deoband"
+            } else ""
 
             // 8. Extract Grower Name via Context Boundary
             var growerName = ""

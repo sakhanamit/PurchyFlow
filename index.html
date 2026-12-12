@@ -3,8 +3,8 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>PurchyFlow — Sugarcane Token &amp; Mill Dispatch Manager</title>
-  <meta name="description" content="Offline-first Android app for Indian sugarcane growers to track 2-day cane purchy tokens, match mill weighments, scan slips with OCR, and export Excel reports." />
+  <title>PurchyFlow v1.2.0 — Sugarcane Token &amp; Mill Dispatch Manager</title>
+  <meta name="description" content="Offline-first, encrypted Android app for Indian sugarcane growers to track 2-day cane purchy tokens, match mill weighments, scan slips with OCR, and export Excel & PDF reports." />
   <link rel="icon" type="image/png" href="purchyflow_logo.png" />
   <style>
     :root {
@@ -15,6 +15,9 @@
       --emerald-500: #10b981;
       --emerald-100: #d1fae5;
       --emerald-50: #ecfdf5;
+      --amber-50: #fffbeb;
+      --amber-200: #fde68a;
+      --amber-800: #92400e;
       --bg: #f3f6f4;
       --surface: #ffffff;
       --text: #0f172a;
@@ -58,7 +61,7 @@
       position: sticky;
       top: 0;
       z-index: 50;
-      background: rgba(255, 255, 255, 0.9);
+      background: rgba(255, 255, 255, 0.92);
       backdrop-filter: blur(12px);
       border-bottom: 1px solid var(--border);
     }
@@ -145,7 +148,7 @@
 
     /* Hero */
     .hero {
-      background: linear-gradient(155deg, var(--emerald-900) 0%, var(--emerald-800) 55%, #044635 100%);
+      background: linear-gradient(155deg, var(--emerald-800) 0%, var(--emerald-900) 55%, var(--emerald-950) 100%);
       color: #ffffff;
       padding: 64px 0 72px;
       border-bottom-left-radius: 32px;
@@ -237,13 +240,13 @@
 
     /* Sections */
     section {
-      padding: 64px 0;
+      padding: 60px 0;
     }
 
     .section-head {
       text-align: center;
-      max-width: 640px;
-      margin: 0 auto 40px;
+      max-width: 660px;
+      margin: 0 auto 38px;
     }
 
     .section-head h2 {
@@ -258,6 +261,58 @@
       font-size: 1rem;
     }
 
+    /* Release Note Strip */
+    .release-box {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 26px 28px;
+      box-shadow: var(--shadow);
+      margin-bottom: 16px;
+    }
+
+    .release-top {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+
+    .release-badge {
+      background: var(--emerald-50);
+      border: 1px solid var(--emerald-100);
+      color: var(--emerald-800);
+      font-weight: 800;
+      font-size: 0.82rem;
+      padding: 5px 12px;
+      border-radius: 999px;
+    }
+
+    .release-list {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px 24px;
+      list-style: none;
+      color: var(--muted);
+      font-size: 0.94rem;
+    }
+
+    /* Advisory Banner */
+    .sim-banner {
+      background: var(--amber-50);
+      border: 1px solid var(--amber-200);
+      border-radius: 18px;
+      padding: 18px 22px;
+      color: var(--amber-800);
+      font-size: 0.94rem;
+      display: flex;
+      gap: 12px;
+      align-items: flex-start;
+      margin-top: 24px;
+    }
+
     /* Features Grid */
     .features-grid {
       display: grid;
@@ -269,33 +324,33 @@
       background: var(--surface);
       border: 1px solid var(--border);
       border-radius: var(--radius);
-      padding: 24px;
+      padding: 22px;
       box-shadow: var(--shadow);
     }
 
     .icon-box {
-      width: 46px;
-      height: 46px;
-      border-radius: 14px;
+      width: 44px;
+      height: 44px;
+      border-radius: 13px;
       background: var(--emerald-50);
       border: 1px solid var(--emerald-100);
       color: var(--emerald-800);
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      font-size: 1.35rem;
-      margin-bottom: 14px;
+      font-size: 1.25rem;
+      margin-bottom: 12px;
     }
 
     .card h3 {
-      font-size: 1.08rem;
+      font-size: 1.04rem;
       font-weight: 700;
-      margin-bottom: 8px;
+      margin-bottom: 6px;
       color: var(--text);
     }
 
     .card p {
-      font-size: 0.94rem;
+      font-size: 0.92rem;
       color: var(--muted);
     }
 
@@ -354,7 +409,7 @@
       gap: 10px;
       margin-top: 14px;
       color: var(--muted);
-      font-size: 0.96rem;
+      font-size: 0.95rem;
     }
 
     .privacy-cta {
@@ -380,6 +435,7 @@
 
     .footer-links {
       display: flex;
+      flex-wrap: wrap;
       gap: 20px;
       font-weight: 600;
     }
@@ -392,7 +448,8 @@
       .hero-grid,
       .features-grid,
       .preview-grid,
-      .privacy-box {
+      .privacy-box,
+      .release-list {
         grid-template-columns: 1fr;
       }
 
@@ -411,10 +468,11 @@
   <header>
     <div class="container nav">
       <a href="#" class="brand">
-        <img src="purchyflow_logo.png" alt="PurchyFlow" />
+        <img src="purchyflow_logo.png" alt="PurchyFlow PF" />
         <span>PurchyFlow</span>
       </a>
       <nav class="nav-links">
+        <a href="#whats-new">What's New</a>
         <a href="#features">Features</a>
         <a href="#preview">Preview</a>
         <a href="#privacy">Privacy</a>
@@ -430,18 +488,18 @@
     <section class="hero">
       <div class="container hero-grid">
         <div>
-          <div class="pill">v1.1.4 • Latest Android Release</div>
+          <div class="pill">v1.2.0 • Latest Android Release</div>
           <h1>Sugarcane Purchy &amp; Mill Dispatch Ledger</h1>
           <div class="hero-hi">आधुनिक गन्ना किसान और मिल तौल प्रबंधन ऐप</div>
           <p>
-            Track fast-expiring 2-day cane purchy tokens, automatically match sugar mill weighment receipts, scan paper slips with OCR, and export clean Excel reports — 100% offline on your phone.
+            Track fast-expiring 2-day cane purchy tokens, auto-match sugar mill weighment receipts, scan paper slips with OCR, and export clean Excel &amp; PDF reports — 100% offline on your phone.
           </p>
           <div class="hero-actions">
             <a class="btn btn-primary" href="https://github.com/sakhanamit/PurchyFlow/raw/main/PurchyFlow-release.apk">
-              ⬇ Download Latest APK (v1.1.4)
+              ⬇ Download Latest APK (v1.2.0)
             </a>
-            <a class="btn btn-secondary" href="https://github.com/sakhanamit/PurchyFlow" target="_blank" rel="noopener">
-              View on GitHub
+            <a class="btn btn-secondary" href="https://github.com/sakhanamit/PurchyFlow/blob/main/RELEASE_NOTES.md" target="_blank" rel="noopener">
+              Release Notes
             </a>
           </div>
           <div class="trust-row">
@@ -458,42 +516,101 @@
       </div>
     </section>
 
+    <section id="whats-new" style="padding-bottom: 12px;">
+      <div class="container">
+        <div class="release-box">
+          <div class="release-top">
+            <div>
+              <h2 style="font-size: 1.35rem; font-weight: 800;">What's New in v1.2.0</h2>
+            </div>
+            <span class="release-badge">Released 2026-12-12</span>
+          </div>
+          <ul class="release-list">
+            <li>🆕 <strong>New PF Monogram Logo:</strong> Clean deep-emerald monogram icon across launcher, header, splash &amp; lock screens.</li>
+            <li>🚀 <strong>Branded Launch Splash Screen:</strong> Smooth animated startup with zero white flash.</li>
+            <li>⚠️ <strong>Delete Warning Confirmation:</strong> Clear warning dialog before archiving any token or receipt.</li>
+            <li>📱 <strong>Different SIM Advisory:</strong> Guidance for users adding records manually on another mobile number.</li>
+            <li>🛠️ <strong>Token Number Overwrite Fix:</strong> New manual tokens never get replaced by older expired records.</li>
+            <li>🧩 <strong>Cleaner TokenCard Layout:</strong> Full 2-line grower names &amp; separate untruncated Purchy / Mill Slip rows.</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
     <section id="features">
       <div class="container">
         <div class="section-head">
-          <h2>Built for Crushing Season Speed</h2>
-          <p>Everything sugarcane growers and harvesting coordinators need, without cluttered menus or cloud logins.</p>
+          <h2>All Features Built for Crushing Season</h2>
+          <p>Everything sugarcane growers and harvesting coordinators need — fast, offline, and easy to audit.</p>
         </div>
         <div class="features-grid">
           <div class="card">
             <div class="icon-box">🎫</div>
             <h3>FIFO Token Queue</h3>
-            <p>Active tokens are sorted strictly by expiration urgency so the earliest-expiring purchy is always dispatched first.</p>
+            <p>Active tokens are sorted strictly by expiration urgency (`Expiring Today`, `1–2 Days Left`, `2+ Days Left`) so the earliest purchy goes first.</p>
           </div>
           <div class="card">
             <div class="icon-box">⚖️</div>
-            <h3>Auto Weighment Match</h3>
-            <p>Correlates Cane Department tokens with sugar mill weighbridge receipts across ERP code formatting differences.</p>
+            <h3>Dispatched Mill Receipts</h3>
+            <p>Live cumulative tonnage (`ql`), A–Z grower sorting, date filters, and one-touch grower filter chips.</p>
           </div>
           <div class="card">
-            <div class="icon-box">📷</div>
-            <h3>Paper Slip OCR</h3>
-            <p>Scan physical mill weighment slips using your camera or gallery to digitize net weight and receipt numbers offline.</p>
-          </div>
-          <div class="card">
-            <div class="icon-box">📊</div>
-            <h3>Excel &amp; PDF Reports</h3>
-            <p>Export clean season ledgers in `.xlsx`, `.csv`, or `.pdf`, and re-import exported Excel sheets accurately anytime.</p>
+            <div class="icon-box">🔗</div>
+            <h3>Fuzzy Correlation Engine</h3>
+            <p>Matches Cane Department tokens with sugar mill weighbridge receipts across ERP leading zeros, separators, and date windows.</p>
           </div>
           <div class="card">
             <div class="icon-box">🔍</div>
-            <h3>Expired Token Audit</h3>
+            <h3>Expired Token Audit Tab</h3>
             <p>Automatically separates unmatched expired tokens into the Audit tab so unfulfilled quotas never go unnoticed.</p>
           </div>
           <div class="card">
+            <div class="icon-box">📷</div>
+            <h3>On-Device Paper Slip OCR</h3>
+            <p>Scan physical mill weighment slips using your camera or gallery via Google ML Kit to capture weight and receipt IDs offline.</p>
+          </div>
+          <div class="card">
+            <div class="icon-box">📥</div>
+            <h3>Selective SMS &amp; Notification Sync</h3>
+            <p>Review detected Cane Department messages and selectively sync only what you want — preventing duplicates.</p>
+          </div>
+          <div class="card">
+            <div class="icon-box">✍️</div>
+            <h3>Manual Entry &amp; SMS Paste</h3>
+            <p>Add tokens or mill receipts manually or paste raw SMS text anytime with no hardcoded dummy values.</p>
+          </div>
+          <div class="card">
+            <div class="icon-box">📊</div>
+            <h3>Excel, CSV &amp; PDF Reports</h3>
+            <p>Export clean season ledgers in `.xlsx`, `.csv`, or `.pdf`, and accurately re-import exported Excel sheets.</p>
+          </div>
+          <div class="card">
+            <div class="icon-box">⚠️</div>
+            <h3>Safe Delete &amp; Unlink Warnings</h3>
+            <p>Warning confirmation dialogs protect against accidental deletion, and linked weighments can be unlinked cleanly.</p>
+          </div>
+          <div class="card">
             <div class="icon-box">🔄</div>
-            <h3>One-Click App Updates</h3>
-            <p>Update directly from the in-app menu via GitHub without needing Play Store accounts or background trackers.</p>
+            <h3>One-Click GitHub Updates</h3>
+            <p>Update directly from <strong>⋮ Menu → Update App (GitHub)</strong> in one click with no store account required.</p>
+          </div>
+          <div class="card">
+            <div class="icon-box">🚀</div>
+            <h3>PF Branded Splash Screen</h3>
+            <p>Seamless deep emerald startup screen displaying the new <strong>PF</strong> monogram logo with smooth animation.</p>
+          </div>
+          <div class="card">
+            <div class="icon-box">🔐</div>
+            <h3>SQLCipher &amp; Biometric Lock</h3>
+            <p>Encrypted local database (`4.6.1`) with Android Keystore AES-256-GCM and Fingerprint / Face / PIN unlock.</p>
+          </div>
+        </div>
+
+        <div class="sim-banner">
+          <div style="font-size: 1.2rem;">📱</div>
+          <div>
+            <strong>Using a different mobile number?</strong><br />
+            If your phone does not have the SIM card receiving Cane Department (`CANEDEPTT`) SMS messages, automatic sync won't find them — simply add your tokens and mill receipts manually using the <strong>+</strong> button, <strong>SMS Paste</strong>, or <strong>Excel Import</strong>.
           </div>
         </div>
       </div>
@@ -503,7 +620,7 @@
       <div class="container">
         <div class="section-head">
           <h2>Clean, Readable Interface</h2>
-          <p>Designed for quick field checks with high-contrast emerald typography and privacy-safe displays.</p>
+          <p>High-contrast emerald &amp; slate design with full grower names and untruncated Purchy / Mill Slip IDs.</p>
         </div>
         <div class="preview-grid">
           <div class="preview-card">
@@ -533,7 +650,7 @@
           </div>
           <div class="privacy-cta">
             <a class="btn btn-primary" href="https://github.com/sakhanamit/PurchyFlow/raw/main/PurchyFlow-release.apk">
-              ⬇ Download PurchyFlow v1.1.4
+              ⬇ Download PurchyFlow v1.2.0
             </a>
           </div>
         </div>
@@ -543,9 +660,10 @@
 
   <footer>
     <div class="container footer-inner">
-      <span><strong>PurchyFlow</strong> v1.1.4 • MIT License</span>
+      <span><strong>PurchyFlow</strong> v1.2.0 • MIT License</span>
       <div class="footer-links">
         <a href="https://github.com/sakhanamit/PurchyFlow/raw/main/PurchyFlow-release.apk">Download APK</a>
+        <a href="https://github.com/sakhanamit/PurchyFlow/blob/main/RELEASE_NOTES.md" target="_blank" rel="noopener">Release Notes</a>
         <a href="https://github.com/sakhanamit/PurchyFlow" target="_blank" rel="noopener">GitHub Repository</a>
       </div>
     </div>

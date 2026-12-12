@@ -157,14 +157,15 @@ fun WelcomeScreen(
 
             Spacer(modifier = Modifier.height(18.dp))
 
-            // New Eye-Catching Sugarcane Logo Hero Emblem
+            // New Minimalist Sugarcane Flow Logo Emblem
             Image(
                 painter = painterResource(id = R.drawable.ic_purchyflow_logo),
                 contentDescription = "PurchyFlow Brand Logo",
                 modifier = Modifier
                     .size(92.dp)
-                    .shadow(12.dp, CircleShape, spotColor = Color(0x40006C4C))
-                    .clip(CircleShape)
+                    .shadow(14.dp, RoundedCornerShape(24.dp), spotColor = Color(0x4403422E))
+                    .clip(RoundedCornerShape(24.dp))
+                    .border(1.5.dp, Color(0x3310B981), RoundedCornerShape(24.dp))
             )
 
             Spacer(modifier = Modifier.height(16.dp))
@@ -237,6 +238,52 @@ fun WelcomeScreen(
             }
 
             Spacer(modifier = Modifier.height(30.dp))
+
+            // Different Mobile Number / Manual Entry Advisory Card
+            Card(
+                modifier = Modifier.fillMaxWidth(),
+                shape = RoundedCornerShape(16.dp),
+                colors = CardDefaults.cardColors(containerColor = Color(0xFFFFFBEB)),
+                border = BorderStroke(1.dp, Color(0xFFFDE68A))
+            ) {
+                Row(
+                    modifier = Modifier.padding(14.dp),
+                    verticalAlignment = Alignment.Top
+                ) {
+                    Box(
+                        modifier = Modifier
+                            .size(34.dp)
+                            .clip(RoundedCornerShape(10.dp))
+                            .background(Color(0xFFFEF3C7)),
+                        contentAlignment = Alignment.Center
+                    ) {
+                        Icon(
+                            imageVector = Icons.Default.Sms,
+                            contentDescription = null,
+                            tint = Color(0xFFB45309),
+                            modifier = Modifier.size(18.dp)
+                        )
+                    }
+                    Spacer(modifier = Modifier.width(12.dp))
+                    Column {
+                        Text(
+                            text = "Using a Different Mobile Number?",
+                            fontSize = 13.sp,
+                            fontWeight = FontWeight.Bold,
+                            color = Color(0xFF92400E)
+                        )
+                        Spacer(modifier = Modifier.height(3.dp))
+                        Text(
+                            text = "If this phone does not use the SIM number that receives Cane Department (CANEDEPTT) SMS messages, automatic sync will not find them. Please add tokens and mill receipts manually using the + button, SMS Paste, or Excel Import.",
+                            fontSize = 12.sp,
+                            lineHeight = 17.sp,
+                            color = Color(0xFF78350F)
+                        )
+                    }
+                }
+            }
+
+            Spacer(modifier = Modifier.height(22.dp))
 
             // ==========================================
             // 2. Bento-Style Modern Feature Grid

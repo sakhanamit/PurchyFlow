@@ -57,13 +57,13 @@ fun AppLockScreen(
             verticalArrangement = Arrangement.Center,
             modifier = Modifier.padding(32.dp)
         ) {
-            // Official Logo Emblem with Gold Accent Ring
+            // Official Minimalist Logo Emblem
             Image(
                 painter = painterResource(id = R.drawable.ic_purchyflow_logo),
                 contentDescription = "PurchyFlow Logo",
                 modifier = Modifier
                     .size(104.dp)
-                    .clip(CircleShape)
+                    .clip(RoundedCornerShape(26.dp))
             )
 
             Spacer(modifier = Modifier.height(24.dp))
