@@ -39,10 +39,14 @@ import androidx.compose.material.icons.filled.CheckCircle
 import androidx.compose.material.icons.filled.Clear
 import androidx.compose.material.icons.filled.FileDownload
 import androidx.compose.material.icons.filled.FilterList
+import androidx.compose.material.icons.filled.Fingerprint
 import androidx.compose.material.icons.filled.Info
+import androidx.compose.material.icons.filled.Language
 import androidx.compose.material.icons.filled.MoreVert
+import androidx.compose.material.icons.filled.NotificationsActive
 import androidx.compose.material.icons.filled.Scale
 import androidx.compose.material.icons.filled.Search
+import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material.icons.filled.Sync
 import androidx.compose.material.icons.filled.SystemUpdate
 import androidx.compose.material.icons.filled.UploadFile
@@ -66,6 +70,8 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
+import androidx.compose.material3.Switch
+import androidx.compose.material3.SwitchDefaults
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
@@ -122,16 +128,22 @@ import com.sugarcane.purchyflow.ui.theme.WhatsAppTextPrimary
 import com.sugarcane.purchyflow.ui.theme.WhatsAppTextSecondary
 import com.sugarcane.purchyflow.ui.viewmodel.PurchyViewModel
 import com.sugarcane.purchyflow.util.DateUtil
+import com.sugarcane.purchyflow.security.BiometricAuthManager
+import com.sugarcane.purchyflow.ui.i18n.AppLanguage
+import com.sugarcane.purchyflow.ui.i18n.LocalAppStrings
 import java.util.Locale
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun HomeScreen(
     viewModel: PurchyViewModel,
+    currentLanguage: AppLanguage = AppLanguage.ENGLISH,
+    onSelectLanguage: (AppLanguage) -> Unit = {},
     onRequestSmsPermission: () -> Unit = {},
     onOpenWelcome: () -> Unit = {}
 ) {
     val context = LocalContext.current
+    val strings = LocalAppStrings.current
     val searchQuery by viewModel.searchQuery.collectAsState()
     val selectedTab by viewModel.selectedTab.collectAsState()
     val selectedFilter by viewModel.selectedFilterChip.collectAsState()
@@ -148,6 +160,8 @@ fun HomeScreen(
     var showImportDataDialog by remember { mutableStateOf(false) }
     var showOverflowMenu by remember { mutableStateOf(false) }
     var showWelcomeDialog by remember { mutableStateOf(false) }
+    var biometricEnabled by remember { mutableStateOf(BiometricAuthManager.isBiometricLockEnabled(context)) }
+    val canAuth = remember { BiometricAuthManager.canAuthenticate(context) }
 
     val activeTokens by viewModel.activeTokens.collectAsState()
     val dispatchedTokens by viewModel.dispatchedTokens.collectAsState()
@@ -199,7 +213,7 @@ fun HomeScreen(
                                 )
                             )
                             Text(
-                                text = "Token & Mill Dispatch",
+                                text = strings.appSubtitle,
                                 style = MaterialTheme.typography.labelSmall.copy(
                                     color = Color(0xFFA7F3D0),
                                     fontSize = 11.sp,
@@ -263,31 +277,147 @@ fun HomeScreen(
                             expanded = showOverflowMenu,
                             onDismissRequest = { showOverflowMenu = false },
                             modifier = Modifier
-                                .background(Color.White)
-                                .clip(RoundedCornerShape(16.dp))
+                                .width(292.dp)
+                                .background(Color.White, RoundedCornerShape(22.dp))
+                                .clip(RoundedCornerShape(22.dp))
+                                .border(1.dp, Color(0xFFE2E8F0), RoundedCornerShape(22.dp))
                         ) {
-                            // 1. Sync Season SMS
-                            DropdownMenuItem(
-                                text = {
-                                    Row(verticalAlignment = Alignment.CenterVertically) {
-                                        if (isSyncing) {
-                                            CircularProgressIndicator(
-                                                modifier = Modifier.size(18.dp),
-                                                strokeWidth = 2.dp,
-                                                color = SugarcaneGreenPrimary
-                                            )
-                                        } else {
-                                            Icon(
-                                                imageVector = Icons.Default.Sync,
-                                                contentDescription = null,
-                                                tint = ModernTonalEmerald,
-                                                modifier = Modifier.size(20.dp)
+                            // Header: PF Brand + Version Pill
+                            Row(
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .padding(horizontal = 16.dp, vertical = 10.dp),
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.SpaceBetween
+                            ) {
+                                Row(verticalAlignment = Alignment.CenterVertically) {
+                                    Image(
+                                        painter = painterResource(id = R.drawable.ic_purchyflow_logo),
+                                        contentDescription = "PurchyFlow",
+                                        modifier = Modifier
+                                            .size(32.dp)
+                                            .clip(RoundedCornerShape(9.dp))
+                                    )
+                                    Spacer(modifier = Modifier.width(10.dp))
+                                    Column {
+                                        Text(
+                                            text = "PurchyFlow",
+                                            fontSize = 14.5.sp,
+                                            fontWeight = FontWeight.ExtraBold,
+                                            color = TextPrimary
+                                        )
+                                        Text(
+                                            text = strings.settingsTitle,
+                                            fontSize = 11.sp,
+                                            color = TextSecondary
+                                        )
+                                    }
+                                }
+                                Box(
+                                    modifier = Modifier
+                                        .clip(RoundedCornerShape(999.dp))
+                                        .background(Color(0xFFECFDF5))
+                                        .border(1.dp, Color(0xFFA7F3D0), RoundedCornerShape(999.dp))
+                                        .padding(horizontal = 8.dp, vertical = 3.dp)
+                                ) {
+                                    Text(
+                                        text = "v${com.sugarcane.purchyflow.BuildConfig.VERSION_NAME}",
+                                        fontSize = 10.5.sp,
+                                        fontWeight = FontWeight.Bold,
+                                        color = WhatsAppGreen
+                                    )
+                                }
+                            }
+
+                            // Inline Language Switcher (English | हिन्दी)
+                            Column(
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .padding(horizontal = 14.dp, vertical = 4.dp)
+                            ) {
+                                Row(
+                                    verticalAlignment = Alignment.CenterVertically,
+                                    modifier = Modifier.padding(bottom = 6.dp, start = 2.dp)
+                                ) {
+                                    Icon(
+                                        imageVector = Icons.Default.Language,
+                                        contentDescription = null,
+                                        tint = WhatsAppGreen,
+                                        modifier = Modifier.size(14.dp)
+                                    )
+                                    Spacer(modifier = Modifier.width(6.dp))
+                                    Text(
+                                        text = strings.sectionLanguage,
+                                        fontSize = 10.sp,
+                                        fontWeight = FontWeight.ExtraBold,
+                                        color = Color(0xFF64748B),
+                                        letterSpacing = 0.6.sp
+                                    )
+                                }
+                                Row(
+                                    modifier = Modifier
+                                        .fillMaxWidth()
+                                        .clip(RoundedCornerShape(11.dp))
+                                        .background(Color(0xFFF1F5F9))
+                                        .padding(3.dp),
+                                    horizontalArrangement = Arrangement.spacedBy(3.dp)
+                                ) {
+                                    AppLanguage.entries.forEach { lang ->
+                                        val isSelected = lang == currentLanguage
+                                        Box(
+                                            modifier = Modifier
+                                                .weight(1f)
+                                                .clip(RoundedCornerShape(8.dp))
+                                                .background(if (isSelected) WhatsAppGreen else Color.Transparent)
+                                                .clickable { onSelectLanguage(lang) }
+                                                .padding(vertical = 7.dp),
+                                            contentAlignment = Alignment.Center
+                                        ) {
+                                            Text(
+                                                text = lang.nativeLabel,
+                                                fontSize = 12.5.sp,
+                                                fontWeight = if (isSelected) FontWeight.Bold else FontWeight.SemiBold,
+                                                color = if (isSelected) Color.White else Color(0xFF475569)
                                             )
                                         }
-                                        Spacer(modifier = Modifier.width(12.dp))
+                                    }
+                                }
+                            }
+
+                            Spacer(modifier = Modifier.height(6.dp))
+                            HorizontalDivider(color = Color(0xFFF1F5F9))
+
+                            // 1. Sync Season SMS
+                            DropdownMenuItem(
+                                contentPadding = PaddingValues(horizontal = 14.dp, vertical = 4.dp),
+                                text = {
+                                    Row(verticalAlignment = Alignment.CenterVertically) {
+                                        Box(
+                                            modifier = Modifier
+                                                .size(34.dp)
+                                                .clip(RoundedCornerShape(10.dp))
+                                                .background(Color(0xFFECFDF5)),
+                                            contentAlignment = Alignment.Center
+                                        ) {
+                                            if (isSyncing) {
+                                                CircularProgressIndicator(
+                                                    modifier = Modifier.size(16.dp),
+                                                    strokeWidth = 2.dp,
+                                                    color = SugarcaneGreenPrimary
+                                                )
+                                            } else {
+                                                Icon(
+                                                    imageVector = Icons.Default.Sync,
+                                                    contentDescription = null,
+                                                    tint = ModernTonalEmerald,
+                                                    modifier = Modifier.size(18.dp)
+                                                )
+                                            }
+                                        }
+                                        Spacer(modifier = Modifier.width(11.dp))
                                         Column {
-                                            Text("Sync Season SMS", fontWeight = FontWeight.SemiBold, fontSize = 14.sp, color = TextPrimary)
-                                            Text("Scan CANEDEPTT messages", fontSize = 11.sp, color = TextSecondary)
+                                            Text(strings.menuSyncSms, fontWeight = FontWeight.SemiBold, fontSize = 13.5.sp, color = TextPrimary)
+                                            Text(strings.menuSyncSmsDesc, fontSize = 11.sp, color = TextSecondary)
                                         }
                                     }
                                 },
@@ -297,30 +427,37 @@ fun HomeScreen(
                                 }
                             )
 
-                            HorizontalDivider(color = Color(0xFFF1F5F9))
-
                             // 2. Import Data (Excel / CSV)
                             DropdownMenuItem(
+                                contentPadding = PaddingValues(horizontal = 14.dp, vertical = 4.dp),
                                 text = {
                                     Row(verticalAlignment = Alignment.CenterVertically) {
-                                        if (isImporting) {
-                                            CircularProgressIndicator(
-                                                modifier = Modifier.size(18.dp),
-                                                strokeWidth = 2.dp,
-                                                color = ModernTonalTeal
-                                            )
-                                        } else {
-                                            Icon(
-                                                imageVector = Icons.Default.UploadFile,
-                                                contentDescription = null,
-                                                tint = ModernTonalTeal,
-                                                modifier = Modifier.size(20.dp)
-                                            )
+                                        Box(
+                                            modifier = Modifier
+                                                .size(34.dp)
+                                                .clip(RoundedCornerShape(10.dp))
+                                                .background(Color(0xFFF0FDFA)),
+                                            contentAlignment = Alignment.Center
+                                        ) {
+                                            if (isImporting) {
+                                                CircularProgressIndicator(
+                                                    modifier = Modifier.size(16.dp),
+                                                    strokeWidth = 2.dp,
+                                                    color = ModernTonalTeal
+                                                )
+                                            } else {
+                                                Icon(
+                                                    imageVector = Icons.Default.UploadFile,
+                                                    contentDescription = null,
+                                                    tint = ModernTonalTeal,
+                                                    modifier = Modifier.size(18.dp)
+                                                )
+                                            }
                                         }
-                                        Spacer(modifier = Modifier.width(12.dp))
+                                        Spacer(modifier = Modifier.width(11.dp))
                                         Column {
-                                            Text("Import Data", fontWeight = FontWeight.SemiBold, fontSize = 14.sp, color = TextPrimary)
-                                            Text("Load Excel (.xlsx) / CSV file", fontSize = 11.sp, color = TextSecondary)
+                                            Text(strings.menuImport, fontWeight = FontWeight.SemiBold, fontSize = 13.5.sp, color = TextPrimary)
+                                            Text(strings.menuImportDesc, fontSize = 11.sp, color = TextSecondary)
                                         }
                                     }
                                 },
@@ -330,30 +467,37 @@ fun HomeScreen(
                                 }
                             )
 
-                            HorizontalDivider(color = Color(0xFFF1F5F9))
-
                             // 3. Export Records (Excel / PDF)
                             DropdownMenuItem(
+                                contentPadding = PaddingValues(horizontal = 14.dp, vertical = 4.dp),
                                 text = {
                                     Row(verticalAlignment = Alignment.CenterVertically) {
-                                        if (isExporting) {
-                                            CircularProgressIndicator(
-                                                modifier = Modifier.size(18.dp),
-                                                strokeWidth = 2.dp,
-                                                color = ModernTonalSky
-                                            )
-                                        } else {
-                                            Icon(
-                                                imageVector = Icons.Default.FileDownload,
-                                                contentDescription = null,
-                                                tint = ModernTonalSky,
-                                                modifier = Modifier.size(20.dp)
-                                            )
+                                        Box(
+                                            modifier = Modifier
+                                                .size(34.dp)
+                                                .clip(RoundedCornerShape(10.dp))
+                                                .background(Color(0xFFF0F9FF)),
+                                            contentAlignment = Alignment.Center
+                                        ) {
+                                            if (isExporting) {
+                                                CircularProgressIndicator(
+                                                    modifier = Modifier.size(16.dp),
+                                                    strokeWidth = 2.dp,
+                                                    color = ModernTonalSky
+                                                )
+                                            } else {
+                                                Icon(
+                                                    imageVector = Icons.Default.FileDownload,
+                                                    contentDescription = null,
+                                                    tint = ModernTonalSky,
+                                                    modifier = Modifier.size(18.dp)
+                                                )
+                                            }
                                         }
-                                        Spacer(modifier = Modifier.width(12.dp))
+                                        Spacer(modifier = Modifier.width(11.dp))
                                         Column {
-                                            Text("Export Records", fontWeight = FontWeight.SemiBold, fontSize = 14.sp, color = TextPrimary)
-                                            Text("Generate Excel & PDF report", fontSize = 11.sp, color = TextSecondary)
+                                            Text(strings.menuExport, fontWeight = FontWeight.SemiBold, fontSize = 13.5.sp, color = TextPrimary)
+                                            Text(strings.menuExportDesc, fontSize = 11.sp, color = TextSecondary)
                                         }
                                     }
                                 },
@@ -365,20 +509,124 @@ fun HomeScreen(
 
                             HorizontalDivider(color = Color(0xFFF1F5F9))
 
-                            // 4. Welcome & Guide
+                            // 4. Permissions (Notifications, Read SMS & Storage)
                             DropdownMenuItem(
+                                contentPadding = PaddingValues(horizontal = 14.dp, vertical = 4.dp),
                                 text = {
                                     Row(verticalAlignment = Alignment.CenterVertically) {
-                                        Icon(
-                                            imageVector = Icons.Default.Info,
-                                            contentDescription = null,
-                                            tint = Color(0xFF64748B),
-                                            modifier = Modifier.size(20.dp)
-                                        )
-                                        Spacer(modifier = Modifier.width(12.dp))
+                                        Box(
+                                            modifier = Modifier
+                                                .size(34.dp)
+                                                .clip(RoundedCornerShape(10.dp))
+                                                .background(if (isPermissionGranted) Color(0xFFECFDF5) else Color(0xFFFFFBEB)),
+                                            contentAlignment = Alignment.Center
+                                        ) {
+                                            Icon(
+                                                imageVector = Icons.Default.NotificationsActive,
+                                                contentDescription = null,
+                                                tint = if (isPermissionGranted) ModernTonalEmerald else Color(0xFFD97706),
+                                                modifier = Modifier.size(18.dp)
+                                            )
+                                        }
+                                        Spacer(modifier = Modifier.width(11.dp))
                                         Column {
-                                            Text("Welcome & Guide", fontWeight = FontWeight.SemiBold, fontSize = 14.sp, color = TextPrimary)
-                                            Text("v${com.sugarcane.purchyflow.BuildConfig.VERSION_NAME} • Features & guide", fontSize = 11.sp, color = TextSecondary)
+                                            Text(
+                                                text = if (currentLanguage == AppLanguage.HINDI) "अनुमतियाँ (SMS, स्टोरेज)" else "Permissions",
+                                                fontWeight = FontWeight.SemiBold,
+                                                fontSize = 13.5.sp,
+                                                color = TextPrimary
+                                            )
+                                            Text(
+                                                text = if (currentLanguage == AppLanguage.HINDI) "नोटिफिकेशन, SMS और स्टोरेज" else "Notifications, Read SMS & Storage",
+                                                fontSize = 11.sp,
+                                                color = TextSecondary
+                                            )
+                                        }
+                                    }
+                                },
+                                onClick = {
+                                    showOverflowMenu = false
+                                    onRequestSmsPermission()
+                                }
+                            )
+
+                            // 5. Biometric / PIN Lock Quick Toggle
+                            Row(
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .padding(horizontal = 14.dp, vertical = 6.dp),
+                                verticalAlignment = Alignment.CenterVertically
+                            ) {
+                                Box(
+                                    modifier = Modifier
+                                        .size(34.dp)
+                                        .clip(RoundedCornerShape(10.dp))
+                                        .background(Color(0xFFF1F5F9)),
+                                    contentAlignment = Alignment.Center
+                                ) {
+                                    Icon(
+                                        imageVector = Icons.Default.Fingerprint,
+                                        contentDescription = null,
+                                        tint = Color(0xFF334155),
+                                        modifier = Modifier.size(18.dp)
+                                    )
+                                }
+                                Spacer(modifier = Modifier.width(11.dp))
+                                Column(modifier = Modifier.weight(1f)) {
+                                    Text(
+                                        text = if (currentLanguage == AppLanguage.HINDI) "ऐप लॉक" else "App Lock",
+                                        fontWeight = FontWeight.SemiBold,
+                                        fontSize = 13.5.sp,
+                                        color = TextPrimary
+                                    )
+                                    Text(
+                                        text = if (currentLanguage == AppLanguage.HINDI) "फिंगरप्रिंट / पिन सुरक्षा" else "Biometric / PIN lock",
+                                        fontSize = 11.sp,
+                                        color = TextSecondary
+                                    )
+                                }
+                                Switch(
+                                    checked = biometricEnabled,
+                                    onCheckedChange = { enable ->
+                                        if (enable && !canAuth) {
+                                            Toast.makeText(context, strings.biometricUnavailable, Toast.LENGTH_LONG).show()
+                                        } else {
+                                            biometricEnabled = enable
+                                            BiometricAuthManager.setBiometricLockEnabled(context, enable)
+                                        }
+                                    },
+                                    colors = SwitchDefaults.colors(
+                                        checkedThumbColor = Color.White,
+                                        checkedTrackColor = WhatsAppTeal
+                                    )
+                                )
+                            }
+
+                            HorizontalDivider(color = Color(0xFFF1F5F9))
+
+                            // 6. Welcome & Guide
+                            DropdownMenuItem(
+                                contentPadding = PaddingValues(horizontal = 14.dp, vertical = 4.dp),
+                                text = {
+                                    Row(verticalAlignment = Alignment.CenterVertically) {
+                                        Box(
+                                            modifier = Modifier
+                                                .size(34.dp)
+                                                .clip(RoundedCornerShape(10.dp))
+                                                .background(Color(0xFFF8FAFC)),
+                                            contentAlignment = Alignment.Center
+                                        ) {
+                                            Icon(
+                                                imageVector = Icons.Default.Info,
+                                                contentDescription = null,
+                                                tint = Color(0xFF64748B),
+                                                modifier = Modifier.size(18.dp)
+                                            )
+                                        }
+                                        Spacer(modifier = Modifier.width(11.dp))
+                                        Column {
+                                            Text(strings.menuWelcome, fontWeight = FontWeight.SemiBold, fontSize = 13.5.sp, color = TextPrimary)
+                                            Text(strings.menuWelcomeDesc, fontSize = 11.sp, color = TextSecondary)
                                         }
                                     }
                                 },
@@ -388,22 +636,29 @@ fun HomeScreen(
                                 }
                             )
 
-                            HorizontalDivider(color = Color(0xFFF1F5F9))
-
-                            // 5. One-Click App Update (GitHub)
+                            // 7. One-Click App Update (GitHub)
                             DropdownMenuItem(
+                                contentPadding = PaddingValues(horizontal = 14.dp, vertical = 4.dp),
                                 text = {
-                                    Row(verticalAlignment = Alignment.CenterVertically) {
+                                    Row(
+                                        verticalAlignment = Alignment.CenterVertically,
+                                        modifier = Modifier
+                                            .fillMaxWidth()
+                                            .clip(RoundedCornerShape(12.dp))
+                                            .background(Color(0xFFECFDF5))
+                                            .border(1.dp, Color(0xFFA7F3D0), RoundedCornerShape(12.dp))
+                                            .padding(horizontal = 10.dp, vertical = 8.dp)
+                                    ) {
                                         Icon(
                                             imageVector = Icons.Default.SystemUpdate,
                                             contentDescription = null,
-                                            tint = ModernTonalEmerald,
-                                            modifier = Modifier.size(20.dp)
+                                            tint = WhatsAppGreen,
+                                            modifier = Modifier.size(18.dp)
                                         )
-                                        Spacer(modifier = Modifier.width(12.dp))
+                                        Spacer(modifier = Modifier.width(10.dp))
                                         Column {
-                                            Text("Update App (GitHub)", fontWeight = FontWeight.SemiBold, fontSize = 14.sp, color = TextPrimary)
-                                            Text("One-click latest APK download", fontSize = 11.sp, color = TextSecondary)
+                                            Text(strings.menuUpdate, fontWeight = FontWeight.Bold, fontSize = 13.sp, color = WhatsAppGreen)
+                                            Text(strings.menuUpdateDesc, fontSize = 10.5.sp, color = Color(0xFF047857))
                                         }
                                     }
                                 },
@@ -490,7 +745,7 @@ fun HomeScreen(
                         horizontalArrangement = Arrangement.Center
                     ) {
                         Text(
-                            text = "TOKEN",
+                            text = strings.tabToken,
                             fontSize = 12.sp,
                             fontWeight = FontWeight.Bold,
                             color = if (isTokensSelected) WhatsAppGreen else Color(0xCCFFFFFF),
@@ -530,7 +785,7 @@ fun HomeScreen(
                         horizontalArrangement = Arrangement.Center
                     ) {
                         Text(
-                            text = "DISPATCHED",
+                            text = strings.tabDispatched,
                             fontSize = 12.sp,
                             fontWeight = FontWeight.Bold,
                             color = if (isDispatchedSelected) WhatsAppGreen else Color(0xCCFFFFFF),
@@ -570,7 +825,7 @@ fun HomeScreen(
                         horizontalArrangement = Arrangement.Center
                     ) {
                         Text(
-                            text = "AUDIT",
+                            text = strings.tabAudit,
                             fontSize = 12.sp,
                             fontWeight = FontWeight.Bold,
                             color = if (isAuditSelected) WhatsAppGreen else Color(0xCCFFFFFF),
@@ -640,7 +895,7 @@ fun HomeScreen(
                         Box(modifier = Modifier.weight(1f)) {
                             if (searchQuery.isEmpty()) {
                                 Text(
-                                    text = "Search by Grower, Purchy No, Centre...",
+                                    text = strings.searchPlaceholder,
                                     fontSize = 13.sp,
                                     color = Color(0xFF8696A0),
                                     maxLines = 1
@@ -889,9 +1144,9 @@ fun HomeScreen(
 
                         Text(
                             text = when (selectedTab) {
-                                0 -> "No Cane Tokens Available"
-                                1 -> "No Dispatched Mill Receipts Yet"
-                                else -> "No Pending Audits"
+                                0 -> strings.emptyTokenTitle
+                                1 -> strings.emptyDispatchedTitle
+                                else -> strings.emptyAuditTitle
                             },
                             style = MaterialTheme.typography.titleMedium.copy(
                                 fontWeight = FontWeight.Bold,
@@ -904,9 +1159,9 @@ fun HomeScreen(
 
                         Text(
                             text = when (selectedTab) {
-                                0 -> "Incoming sugarcane token messages from CANEDEPTT will automatically appear here as tokens for dispatch."
-                                1 -> "Once sugarcane is dispatched and weighed in the mill, weighbridge receipts and compiled weights appear here."
-                                else -> "All expired tokens have been successfully reconciled or weighed! Unfulfilled tokens past their 2-day validity will appear here for manual verification."
+                                0 -> strings.emptyTokenBody
+                                1 -> strings.emptyDispatchedBody
+                                else -> strings.emptyAuditBody
                             },
                             style = MaterialTheme.typography.bodyMedium.copy(
                                 fontSize = 13.sp,
@@ -939,7 +1194,7 @@ fun HomeScreen(
                             )
                             Spacer(modifier = Modifier.width(8.dp))
                             Text(
-                                text = if (selectedTab == 0) "Sync Season Tokens" else if (selectedTab == 2) "Check Inbox for Weighments" else "Add Manual Entry",
+                                text = if (selectedTab == 0) strings.btnSyncSeasonTokens else if (selectedTab == 2) strings.btnCheckInbox else strings.btnAddManual,
                                 fontSize = 13.5.sp,
                                 fontWeight = FontWeight.Bold
                             )
@@ -967,7 +1222,7 @@ fun HomeScreen(
                                     )
                                     Spacer(modifier = Modifier.width(8.dp))
                                     Text(
-                                        text = "Not using the mobile number that receives Cane Department SMS? Please add your tokens and receipts manually using the + button, SMS Paste, or Excel Import.",
+                                        text = strings.differentSimAdvice,
                                         fontSize = 11.5.sp,
                                         lineHeight = 16.sp,
                                         color = Color(0xFF92400E)

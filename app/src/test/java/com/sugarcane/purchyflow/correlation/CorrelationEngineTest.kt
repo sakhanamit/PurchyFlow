@@ -155,4 +155,45 @@ class CorrelationEngineTest {
 
         assertFalse("Different grower code must not match", result.isMatch)
     }
+
+    @Test
+    fun testDifferentExplicitPurchyNo_mustNotMatchExpiredToken() {
+        val expiredToken = PurchyToken(
+            purchyNo = "105111120001",
+            growerName = "RAVI DEVI",
+            growerCode = "1160/134",
+            ugc = "11211017410041",
+            caneType = "E-RATOON",
+            fc = "1/10",
+            allottedWeight = "45ql",
+            allottedWeightNumber = 45.0,
+            issueDateStr = "10/11/2026",
+            issueDateEpochMs = DateUtil.parseDate("10/11/2026")!!.time,
+            validUntilStr = "12/11/2026",
+            validUntilEpochMs = DateUtil.parseDate("12/11/2026")!!.time,
+            society = "Deoband",
+            centre = "100",
+            status = TokenStatus.ACTIVE
+        )
+
+        val newReceiptWithExplicitPurchy = com.sugarcane.purchyflow.parser.ParsedWeighmentReceipt(
+            purchyNo = "105111129999",
+            receiptNo = "8009999",
+            growerName = "RAVI DEVI",
+            growerCode = "1160/134",
+            ugc = "11211017410041",
+            actualNettedWeight = "45.00 QTL",
+            actualNettedWeightNumber = 45.0,
+            dispatchDateStr = "12/11/2026",
+            rawMessage = "Manual dispatch for new token 105111129999"
+        )
+
+        val result = CorrelationEngine.findBestMatchingToken(
+            receipt = newReceiptWithExplicitPurchy,
+            candidateTokens = listOf(expiredToken),
+            dispatchEpochMs = DateUtil.parseDate("12/11/2026")!!.time
+        )
+
+        assertFalse("Explicit new Purchy number must never be replaced by a different expired token", result.isMatch)
+    }
 }

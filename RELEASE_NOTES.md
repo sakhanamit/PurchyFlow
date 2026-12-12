@@ -1,6 +1,19 @@
 # PurchyFlow Release Notes
 
-## v1.2.0 (Latest) — 2026-12-12
+## v1.2.1 (Latest) — 2026-12-12
+
+### Highlights
+- **Fixed Token Number Overwrite Bug**:
+  - `saveManualToken()` now matches **strictly by primary key** (`dao.getByPurchyNo(cleanPurchy)`), never against another row's `weightReceiptNo` or grower/date/weight.
+  - `findActiveByUgcOrCode()` now excludes expired tokens (`validUntilEpochMs >= now`) and empty strings.
+  - `saveScannedReceipt()` and `linkWeighmentReceipt()` skip fuzzy fallbacks when an explicit Purchy number is provided.
+  - `CorrelationEngine.findBestMatchingToken()` never merges two different explicit Cane Department Purchy numbers.
+  - Added regression unit tests covering the exact `103301122198` vs `110241122483` SMS scenario.
+- **Hindi (`हिन्दी`) Language Support**: Instant English ↔ हिन्दी (`पर्ची` / `तौल` / `ऑडिट`) switching across the dashboard, search bar, empty states, advisories, and menu — saved locally without requiring an app restart.
+- **Redesigned 3-Dot (`⋮`) Settings Menu Card**: Unified floating card with **PF** logo header, `v1.2.1` badge, inline `English | हिन्दी` pill switcher, tonal icon-badged rows, inline Biometric / PIN App Lock switch, Permissions shortcut, and highlighted one-click GitHub Update row.
+- **Permissions Upgrade**: Added `READ_SMS` and legacy storage permissions (`WRITE_EXTERNAL_STORAGE` ≤ Android 9, `READ_EXTERNAL_STORAGE` ≤ Android 12) alongside `POST_NOTIFICATIONS` (Android 13+) and Notification Access disclosure. `android.permission.INTERNET` remains strictly excluded.
+
+## v1.2.0 — 2026-12-12
 
 ### Highlights
 - **New `PF` Monogram App Logo**: Replaced the launcher icon and in-app emblem with a clean, high-contrast **PF** geometric monogram on a deep forest emerald gradient (`#065F46` → `#022C22`).

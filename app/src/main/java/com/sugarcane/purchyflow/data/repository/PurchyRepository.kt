@@ -147,15 +147,17 @@ class PurchyRepository(private val dao: PurchyDao) {
     }
 
     /**
-     * Manually saves or updates a Purchy token with duplicate avoidance.
+     * Manually saves or updates a Purchy token strictly by its exact Purchy No primary key.
+     * Never matches against another token's weightReceiptNo or grower/date/weight so a new
+     * token number can NEVER be replaced by an older expired token number.
      */
     suspend fun saveManualToken(token: PurchyToken): Boolean = withContext(Dispatchers.IO) {
         val cleanPurchy = token.purchyNo.replace(Regex("^(?:#?MILL[-\\s]*|#)", RegexOption.IGNORE_CASE), "").trim()
-        val existing = dao.findDuplicateByNumbers(cleanPurchy, token.weightReceiptNo ?: "")
+        val existing = dao.getByPurchyNo(cleanPurchy)
 
         if (existing != null) {
             val updated = token.copy(
-                purchyNo = existing.purchyNo,
+                purchyNo = cleanPurchy,
                 actualNettedWeight = existing.actualNettedWeight ?: token.actualNettedWeight,
                 actualNettedWeightNumber = existing.actualNettedWeightNumber ?: token.actualNettedWeightNumber,
                 dispatchDateStr = existing.dispatchDateStr ?: token.dispatchDateStr,
@@ -165,7 +167,7 @@ class PurchyRepository(private val dao: PurchyDao) {
                 updatedAt = System.currentTimeMillis()
             )
             dao.updateToken(updated)
-            Log.i(TAG, "Duplicate avoided / reactivated: updated existing Purchy token #${existing.purchyNo}")
+            Log.i(TAG, "Updated existing exact Purchy token #$cleanPurchy")
             true
         } else {
             val rowId = dao.insertToken(token.copy(purchyNo = cleanPurchy))
@@ -239,12 +241,12 @@ class PurchyRepository(private val dao: PurchyDao) {
             }
         }
 
-        // 3. Fallback duplicate check by grower code, date, and weight
-        if (existingToken == null && !receipt.growerCode.isNullOrBlank() && (receipt.actualNettedWeightNumber ?: 0.0) > 0.0) {
+        // 3. Fallback duplicate check by grower code, date, and weight ONLY when no explicit Purchy No was provided
+        if (existingToken == null && cleanPurchyNo.isEmpty() && !receipt.growerCode.isNullOrBlank() && receipt.actualNettedWeightNumber > 0.0) {
             existingToken = dao.findDuplicateByGrowerDateWeight(
                 growerCode = receipt.growerCode,
                 dateStr = dispatchDateStr,
-                weight = receipt.actualNettedWeightNumber ?: 0.0,
+                weight = receipt.actualNettedWeightNumber,
                 receiptNo = cleanReceiptNo
             )
         }
@@ -501,8 +503,9 @@ class PurchyRepository(private val dao: PurchyDao) {
         // 1. Check duplicate by numbers (Purchy No or Mill Receipt No)
         var existingToken = dao.findDuplicateByNumbers(cleanSocietyPurchy, cleanMillReceipt)
 
-        // 2. Check duplicate by grower code, date, and net weight
-        if (existingToken == null && scanned.growerCode.isNotBlank() && (scanned.netWeight ?: 0.0) > 0.0) {
+        // 2. Only run fuzzy fallback checks if NO explicit society Purchy No was supplied.
+        // Prevents a brand-new token number from ever being overwritten by an old/expired token.
+        if (existingToken == null && cleanSocietyPurchy.isEmpty() && scanned.growerCode.isNotBlank() && (scanned.netWeight ?: 0.0) > 0.0) {
             existingToken = dao.findDuplicateByGrowerDateWeight(
                 growerCode = scanned.growerCode,
                 dateStr = dispatchDateStr,
@@ -511,11 +514,12 @@ class PurchyRepository(private val dao: PurchyDao) {
             )
         }
 
-        // 3. Fallback: match by UGC or Grower Code on active tokens
-        if (existingToken == null && (scanned.ugc.isNotBlank() || scanned.growerCode.isNotBlank())) {
+        // 3. Fallback: match by non-empty UGC or Grower Code on NON-EXPIRED active tokens only
+        if (existingToken == null && cleanSocietyPurchy.isEmpty() && (scanned.ugc.isNotBlank() || scanned.growerCode.isNotBlank())) {
             val matchedActive = dao.findActiveByUgcOrCode(
                 ugc = scanned.ugc,
-                code = scanned.growerCode
+                code = scanned.growerCode,
+                nowEpochMs = now
             )
             if (matchedActive != null) {
                 existingToken = matchedActive

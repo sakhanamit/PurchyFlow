@@ -7,9 +7,9 @@
 **Smart Sugarcane Token & Mill Dispatch Manager for Indian Farmers**  
 *आधुनिक गन्ना किसान और मिल तौल प्रबंधन ऐप*
 
-[![Download APK](https://img.shields.io/badge/Download_APK-v1.2.0-059669?style=for-the-badge&logo=android&logoColor=white)](https://github.com/sakhanamit/PurchyFlow/raw/main/PurchyFlow-release.apk)
+[![Download APK](https://img.shields.io/badge/Download_APK-v1.2.1-059669?style=for-the-badge&logo=android&logoColor=white)](https://github.com/sakhanamit/PurchyFlow/raw/main/PurchyFlow-release.apk)
 [![Website](https://img.shields.io/badge/Website-sakhanamit.github.io-064E3B?style=for-the-badge&logo=githubpages&logoColor=white)](https://sakhanamit.github.io/PurchyFlow/)
-[![Release Notes](https://img.shields.io/badge/Release_Notes-v1.2.0-0F172A?style=for-the-badge)](RELEASE_NOTES.md)
+[![Release Notes](https://img.shields.io/badge/Release_Notes-v1.2.1-0F172A?style=for-the-badge)](RELEASE_NOTES.md)
 [![Android](https://img.shields.io/badge/Android-8.0%2B-3DDC84?style=for-the-badge&logo=android&logoColor=white)](#-download--install)
 
 </div>
@@ -18,8 +18,8 @@
 
 ## 📥 Download & Install
 
-- **One-Click Latest APK Download:** [**Download PurchyFlow v1.2.0 APK**](https://github.com/sakhanamit/PurchyFlow/raw/main/PurchyFlow-release.apk)
-- **Versioned APK:** [PurchyFlow-v1.2.0-release.apk](https://github.com/sakhanamit/PurchyFlow/raw/main/PurchyFlow-v1.2.0-release.apk)
+- **One-Click Latest APK Download:** [**Download PurchyFlow v1.2.1 APK**](https://github.com/sakhanamit/PurchyFlow/raw/main/PurchyFlow-release.apk)
+- **Versioned APK:** [PurchyFlow-v1.2.1-release.apk](https://github.com/sakhanamit/PurchyFlow/raw/main/PurchyFlow-v1.2.1-release.apk)
 - **Official Landing Page:** [https://sakhanamit.github.io/PurchyFlow/](https://sakhanamit.github.io/PurchyFlow/)
 - **Release Notes:** [RELEASE_NOTES.md](RELEASE_NOTES.md)
 - **In-App Updates:** Open **⋮ Menu → Update App (GitHub)** inside PurchyFlow for one-click APK updates anytime.
@@ -36,14 +36,13 @@
 
 ---
 
-## ✨ What's New in v1.2.0
+## ✨ What's New in v1.2.1
 
-- 🆕 **New `PF` Monogram Logo:** Clean, bold **PF** geometric monogram across launcher icons, in-app header, Welcome Guide, and App Lock screen.
-- 🚀 **Animated Launch Splash Screen:** Seamless deep forest emerald startup screen featuring the new **PF** logo with zero white flash.
-- ⚠️ **Delete Warning Confirmation:** Prominent red warning dialog (`Warning: Delete Record?`) before archiving any token or receipt.
-- 📱 **Different SIM Guidance:** Clear advisory cards explaining how to add records manually (`+`, SMS Paste, or Excel Import) when using a mobile number different from the Cane Department SMS SIM.
-- 🛠️ **Manual Token Overwrite Fix:** Fixed an issue where newly entered manual token numbers could be overwritten by older expired/archived tokens; removed hardcoded defaults (`45.0`, `"GENERAL"`, `"Deoband"`, `"100"`).
-- 🧩 **Improved TokenCard Layout:** Full 2-line grower names, separate untruncated `Purchy #...` and `Mill Slip #...` rows, and crisp non-wrapping weight pill badges.
+- 🛠️ **Token Number Overwrite Fix:** Manual token saves now match strictly by exact `purchyNo` primary key; expired tokens and different explicit Purchy numbers can never overwrite a new token.
+- 🌐 **Hindi (`हिन्दी`) Language Support:** Instant English ↔ हिन्दी UI switching (`पर्ची` / `तौल` / `ऑडिट`) persisted locally.
+- ⚙️ **Redesigned 3-Dot (`⋮`) Settings Card:** Unified menu card featuring the **PF** logo header, inline `English | हिन्दी` switcher, Biometric / PIN App Lock toggle, Permissions row, and one-click GitHub Update.
+- 🔐 **Expanded Runtime Permissions:** Cleanly requests Notifications, `READ_SMS`, and legacy storage permissions for file export/import (while keeping `INTERNET` permission excluded).
+- *(Plus everything from `v1.2.0`: new **PF** monogram logo, animated splash screen, delete warning confirmation, different-SIM manual entry guidance, and improved 2-line `TokenCard` layout.)*
 
 See full changelog in [RELEASE_NOTES.md](RELEASE_NOTES.md).
 

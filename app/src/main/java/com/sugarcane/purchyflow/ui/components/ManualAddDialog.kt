@@ -365,7 +365,7 @@ fun ManualAddDialog(
                                     millPurchyNo = cleanReceipt,
                                     societyPurchyNo = cleanReceipt,
                                     growerName = cleanName,
-                                    growerCode = growerCode.trim().ifEmpty { "GROWER" },
+                                    growerCode = growerCode.trim(),
                                     netWeight = weightVal ?: 0.0,
                                     dateStr = dateStr.trim(),
                                     dateEpochMs = dateEpoch,
@@ -379,7 +379,7 @@ fun ManualAddDialog(
                                 val newToken = PurchyToken(
                                     purchyNo = cleanReceipt,
                                     growerName = cleanName,
-                                    growerCode = growerCode.trim().ifEmpty { "5501/0" },
+                                    growerCode = growerCode.trim(),
                                     ugc = "",
                                     caneType = "",
                                     fc = "",

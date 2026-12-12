@@ -208,4 +208,24 @@ class TokenMessageParserTest {
         val elapsedMs = (System.nanoTime() - startNs) / 1_000_000L
         assertTrue("Parser took ${elapsedMs}ms on long malformed input (limit 50ms)", elapsedMs < 50)
     }
+
+    @Test
+    fun testTwoTokensSameGrower_preserveDistinctPurchyNumbers() {
+        val oldSms = "RAVI DEVI Code:1160/134 UGC:11211017410071 Type:E-RATOON Purchy:103301122198 FC:1/10 Wt:45ql W Date:19/11/2026 Soc:Deoband Cnt:100 CANEDEPTT"
+        val newSms = "RAVI DEVI Code:1160/134 UGC:11211017410071 Type:E-RATOON Purchy:110241122483 FC:3/2 Wt:45ql W Date:12/12/2026 Soc:Deoband Cnt:100 CANEDEPTT"
+
+        val oldParsed = TokenMessageParser.parseTokenMessage(oldSms)
+        val newParsed = TokenMessageParser.parseTokenMessage(newSms)
+
+        assertNotNull(oldParsed)
+        assertNotNull(newParsed)
+        assertEquals("103301122198", oldParsed!!.purchyNo)
+        assertEquals("1/10", oldParsed.fc)
+        assertEquals("19/11/2026", oldParsed.issueDateStr)
+
+        assertEquals("110241122483", newParsed!!.purchyNo)
+        assertEquals("3/2", newParsed.fc)
+        assertEquals("12/12/2026", newParsed.issueDateStr)
+        assertEquals("14/12/2026", newParsed.validUntilStr)
+    }
 }

@@ -28,6 +28,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -49,6 +50,9 @@ import androidx.compose.ui.unit.sp
 import androidx.core.content.ContextCompat
 import androidx.fragment.app.FragmentActivity
 import com.sugarcane.purchyflow.security.BiometricAuthManager
+import com.sugarcane.purchyflow.ui.i18n.LanguagePrefs
+import com.sugarcane.purchyflow.ui.i18n.LocalAppStrings
+import com.sugarcane.purchyflow.ui.i18n.appStringsFor
 import com.sugarcane.purchyflow.ui.screens.AppLockScreen
 import com.sugarcane.purchyflow.ui.screens.HomeScreen
 import com.sugarcane.purchyflow.ui.screens.WelcomeScreen
@@ -87,12 +91,14 @@ class MainActivity : FragmentActivity() {
                 }
                 val isUnlocked by remember { isAppUnlockedState }
                 var showSplash by remember { mutableStateOf(true) }
+                var currentLanguage by remember { mutableStateOf(LanguagePrefs.getLanguage(this@MainActivity)) }
 
                 LaunchedEffect(Unit) {
                     delay(1150L)
                     showSplash = false
                 }
 
+                CompositionLocalProvider(LocalAppStrings provides appStringsFor(currentLanguage)) {
                 Box(modifier = Modifier.fillMaxSize()) {
                     if (!isUnlocked) {
                         AppLockScreen(
@@ -110,6 +116,11 @@ class MainActivity : FragmentActivity() {
                     } else {
                         HomeScreen(
                             viewModel = viewModel,
+                            currentLanguage = currentLanguage,
+                            onSelectLanguage = { newLang ->
+                                LanguagePrefs.setLanguage(this@MainActivity, newLang)
+                                currentLanguage = newLang
+                            },
                             onRequestSmsPermission = { requestRequiredPermissions() },
                             onOpenWelcome = { hasSeenWelcome = false }
                         )
@@ -121,6 +132,7 @@ class MainActivity : FragmentActivity() {
                     ) {
                         LaunchSplashScreen()
                     }
+                }
                 }
             }
         }
@@ -170,16 +182,36 @@ class MainActivity : FragmentActivity() {
     }
 
     private fun requestRequiredPermissions() {
+        val permsToRequest = mutableListOf<String>()
+
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
             if (ContextCompat.checkSelfPermission(this, Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED) {
-                androidx.core.app.ActivityCompat.requestPermissions(
-                    this,
-                    arrayOf(Manifest.permission.POST_NOTIFICATIONS),
-                    PERMISSIONS_REQUEST_CODE
-                )
+                permsToRequest.add(Manifest.permission.POST_NOTIFICATIONS)
             }
         }
-        viewModel.openNotificationDisclosure()
+        if (ContextCompat.checkSelfPermission(this, Manifest.permission.READ_SMS) != PackageManager.PERMISSION_GRANTED) {
+            permsToRequest.add(Manifest.permission.READ_SMS)
+        }
+        if (Build.VERSION.SDK_INT <= Build.VERSION_CODES.P) {
+            if (ContextCompat.checkSelfPermission(this, Manifest.permission.WRITE_EXTERNAL_STORAGE) != PackageManager.PERMISSION_GRANTED) {
+                permsToRequest.add(Manifest.permission.WRITE_EXTERNAL_STORAGE)
+            }
+        }
+        if (Build.VERSION.SDK_INT <= Build.VERSION_CODES.S_V2) {
+            if (ContextCompat.checkSelfPermission(this, Manifest.permission.READ_EXTERNAL_STORAGE) != PackageManager.PERMISSION_GRANTED) {
+                permsToRequest.add(Manifest.permission.READ_EXTERNAL_STORAGE)
+            }
+        }
+
+        if (permsToRequest.isNotEmpty()) {
+            androidx.core.app.ActivityCompat.requestPermissions(
+                this,
+                permsToRequest.toTypedArray(),
+                PERMISSIONS_REQUEST_CODE
+            )
+        } else {
+            viewModel.openNotificationDisclosure()
+        }
     }
 
     override fun onRequestPermissionsResult(
@@ -190,6 +222,9 @@ class MainActivity : FragmentActivity() {
         super.onRequestPermissionsResult(requestCode, permissions, grantResults)
         if (requestCode == PERMISSIONS_REQUEST_CODE) {
             viewModel.checkPermissions(this)
+            if (!viewModel.isPermissionGranted.value) {
+                viewModel.openNotificationDisclosure()
+            }
         }
     }
 }

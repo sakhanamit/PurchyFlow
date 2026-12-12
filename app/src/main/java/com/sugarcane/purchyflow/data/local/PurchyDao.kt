@@ -136,11 +136,15 @@ interface PurchyDao {
     @Query("""
         SELECT * FROM purchy_tokens 
         WHERE status != 'DISPATCHED' AND status != 'ARCHIVED'
-          AND (ugc = :ugc OR growerCode = :code) 
+          AND validUntilEpochMs >= :nowEpochMs
+          AND (
+              (:ugc != '' AND ugc = :ugc)
+              OR (:code != '' AND growerCode = :code)
+          )
         ORDER BY validUntilEpochMs ASC 
         LIMIT 1
     """)
-    suspend fun findActiveByUgcOrCode(ugc: String, code: String): PurchyToken?
+    suspend fun findActiveByUgcOrCode(ugc: String, code: String, nowEpochMs: Long = System.currentTimeMillis()): PurchyToken?
 
     /**
      * Correlates an incoming Weighment/Dispatch message against Active Tokens

@@ -221,6 +221,15 @@ object CorrelationEngine {
         var bestReason = ""
 
         for (candidate in candidateTokens) {
+            val candPurchy = candidate.purchyNo.trim()
+            val isRealCandPurchy = candPurchy.isNotEmpty() && !candPurchy.startsWith("TAUL-") && !candPurchy.startsWith("REC-")
+            // Never overwrite an explicit Cane Department Purchy number (different from the mill slip ID)
+            // with a different existing/expired token's number.
+            val isExplicitCanePurchy = cleanPurchyNo.isNotEmpty() && cleanPurchyNo != cleanReceiptNo
+            if (isExplicitCanePurchy && isRealCandPurchy && candPurchy != cleanPurchyNo) {
+                continue
+            }
+
             val codeMatched = matchesGrowerCode(candidate.growerCode, receipt.growerCode)
             val ugcMatched = matchesUgc(candidate.ugc, receipt.ugc)
 
