@@ -1236,7 +1236,7 @@ fun HomeScreen(
             } else {
                 LazyColumn(
                     modifier = Modifier.fillMaxSize(),
-                    contentPadding = PaddingValues(top = 2.dp, bottom = 84.dp)
+                    contentPadding = PaddingValues(top = 2.dp, bottom = 104.dp)
                 ) {
                     if (selectedTab == 2) {
                         item {

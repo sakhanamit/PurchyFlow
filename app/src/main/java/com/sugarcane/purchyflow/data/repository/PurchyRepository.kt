@@ -312,11 +312,11 @@ class PurchyRepository(private val dao: PurchyDao) {
     }
 
     /**
-     * Soft-deletes a token (moves to ARCHIVED) to protect against accidental deletion.
+     * Permanently deletes a token or weighment receipt from the database (no archiving).
      */
     suspend fun deleteToken(purchyNo: String): Boolean = withContext(Dispatchers.IO) {
-        val rows = dao.softDeleteByPurchyNo(purchyNo)
-        Log.i(TAG, "Soft-deleted (archived) token with Purchy #$purchyNo: rows=$rows")
+        val rows = dao.deleteByPurchyNo(purchyNo)
+        Log.i(TAG, "Permanently deleted token/receipt with Purchy #$purchyNo: rows=$rows")
         rows > 0
     }
 
@@ -503,9 +503,40 @@ class PurchyRepository(private val dao: PurchyDao) {
         // 1. Check duplicate by numbers (Purchy No or Mill Receipt No)
         var existingToken = dao.findDuplicateByNumbers(cleanSocietyPurchy, cleanMillReceipt)
 
-        // 2. Only run fuzzy fallback checks if NO explicit society Purchy No was supplied.
-        // Prevents a brand-new token number from ever being overwritten by an old/expired token.
-        if (existingToken == null && cleanSocietyPurchy.isEmpty() && scanned.growerCode.isNotBlank() && (scanned.netWeight ?: 0.0) > 0.0) {
+        val isMillSlipOnly = cleanSocietyPurchy.isEmpty() || cleanSocietyPurchy == cleanMillReceipt
+        val netWeightStr = scanned.netWeight?.let { String.format(java.util.Locale.ENGLISH, "%.2f QTL", it) } ?: "0 QTL"
+
+        // 2. Correlate Mill Weighment / Dispatched receipt against unmatched tokens using CorrelationEngine
+        // (normalizes grower codes, checks UGC, fuzzy name match, and date alignment).
+        if (existingToken == null) {
+            val unmatchedTokens = dao.getAllUnmatchedTokens()
+            val syntheticReceipt = com.sugarcane.purchyflow.parser.ParsedWeighmentReceipt(
+                growerName = scanned.growerName.ifBlank { null },
+                growerCode = scanned.growerCode.ifBlank { null },
+                ugc = scanned.ugc.ifBlank { null },
+                purchyNo = if (isMillSlipOnly) null else cleanSocietyPurchy,
+                receiptNo = cleanMillReceipt.ifBlank { null },
+                actualNettedWeight = netWeightStr,
+                actualNettedWeightNumber = scanned.netWeight ?: 0.0,
+                grossWeight = scanned.grossWeight?.let { "$it" },
+                tareWeight = scanned.tareWeight?.let { "$it" },
+                dispatchDateStr = dispatchDateStr,
+                societyOrMill = scanned.millOrSociety.ifBlank { null },
+                rawMessage = scanned.rawOcrText
+            )
+            val correlation = com.sugarcane.purchyflow.data.correlation.CorrelationEngine.findBestMatchingToken(
+                receipt = syntheticReceipt,
+                candidateTokens = unmatchedTokens,
+                dispatchEpochMs = dispatchDateEpoch
+            )
+            if (correlation.isMatch && correlation.matchedToken != null) {
+                existingToken = correlation.matchedToken
+                Log.i(TAG, "CorrelationEngine matched dispatched receipt to Token #${existingToken.purchyNo} (Score: ${correlation.confidenceScore}): ${correlation.matchReason}")
+            }
+        }
+
+        // 3. Fallback duplicate check by grower code, date, and net weight
+        if (existingToken == null && isMillSlipOnly && scanned.growerCode.isNotBlank() && (scanned.netWeight ?: 0.0) > 0.0) {
             existingToken = dao.findDuplicateByGrowerDateWeight(
                 growerCode = scanned.growerCode,
                 dateStr = dispatchDateStr,
@@ -514,8 +545,8 @@ class PurchyRepository(private val dao: PurchyDao) {
             )
         }
 
-        // 3. Fallback: match by non-empty UGC or Grower Code on NON-EXPIRED active tokens only
-        if (existingToken == null && cleanSocietyPurchy.isEmpty() && (scanned.ugc.isNotBlank() || scanned.growerCode.isNotBlank())) {
+        // 4. Fallback: match by non-empty UGC or Grower Code on NON-EXPIRED active tokens only
+        if (existingToken == null && isMillSlipOnly && (scanned.ugc.isNotBlank() || scanned.growerCode.isNotBlank())) {
             val matchedActive = dao.findActiveByUgcOrCode(
                 ugc = scanned.ugc,
                 code = scanned.growerCode,
@@ -525,8 +556,6 @@ class PurchyRepository(private val dao: PurchyDao) {
                 existingToken = matchedActive
             }
         }
-
-        val netWeightStr = scanned.netWeight?.let { String.format(java.util.Locale.ENGLISH, "%.2f QTL", it) } ?: "0 QTL"
 
         if (existingToken != null) {
             val rows = dao.linkWeighmentReceipt(

@@ -360,10 +360,10 @@ fun ManualAddDialog(
                             val weightVal = netWeight.trim().toDoubleOrNull()
 
                             if (recordType == 0) {
-                                // Save as Dispatched Weighment Receipt
+                                // Save as Dispatched Weighment Receipt (allow CorrelationEngine to match active token)
                                 val scanned = ScannedReceiptData(
                                     millPurchyNo = cleanReceipt,
-                                    societyPurchyNo = cleanReceipt,
+                                    societyPurchyNo = "",
                                     growerName = cleanName,
                                     growerCode = growerCode.trim(),
                                     netWeight = weightVal ?: 0.0,

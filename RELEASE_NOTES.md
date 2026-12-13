@@ -1,6 +1,22 @@
 # PurchyFlow Release Notes
 
-## v1.2.1 (Latest) — 2026-12-12
+## v1.2.2 (Latest) — 2026-12-13
+
+### Highlights
+- **Restored Token-to-Dispatch Correlation**:
+  - `saveScannedReceipt()` now runs `CorrelationEngine.findBestMatchingToken()` so incoming/pasted/manual Mill Weighment receipts link directly to the matching active token and transition it to `DISPATCHED`.
+  - Fixed `SmsPasteDialog` and `ManualAddDialog` so Mill Slip numbers are no longer copied into `societyPurchyNo`, and forwarded `ugc` from weighment SMS messages.
+- **Streamlined Dispatched Card Layout**:
+  - Removed duplicate `Purchy` / `Mill Slip` / `Net` rows above `Hide`.
+  - Correlated cards now show the **`MILL WEIGHMENT`** box directly under the grower name by default, and tapping the card expands the **`CORRELATED CANE TOKEN`** section below.
+- **Permanent Delete (No Archiving)**:
+  - Deleting any token or weighment receipt now permanently removes it from the database (`deleteByPurchyNo`) instead of moving it to `ARCHIVED`.
+  - Updated the delete warning dialog to clearly state permanent removal.
+- **Card Action & Scroll Polish**:
+  - Shortened `"Delete Message"` to **`"Delete"`** for cleaner spacing beside `"Unlink"` and `"Copy SMS"`.
+  - Increased list bottom padding (`104.dp`) so bottom cards scroll clear of the floating `+` button.
+
+## v1.2.1 — 2026-12-12
 
 ### Highlights
 - **Fixed Token Number Overwrite Bug**:

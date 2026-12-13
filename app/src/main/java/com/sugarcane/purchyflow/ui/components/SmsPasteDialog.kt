@@ -396,9 +396,10 @@ fun SmsPasteDialog(
 
                                 val scanned = ScannedReceiptData(
                                     millPurchyNo = rNo,
-                                    societyPurchyNo = taulMsg.purchyNo ?: rNo,
+                                    societyPurchyNo = taulMsg.purchyNo?.takeIf { it.isNotBlank() && it != rNo }.orEmpty(),
                                     growerName = taulMsg.growerName ?: "GROWER",
-                                    growerCode = taulMsg.growerCode ?: "5501/0",
+                                    growerCode = taulMsg.growerCode.orEmpty(),
+                                    ugc = taulMsg.ugc.orEmpty(),
                                     netWeight = weightNum,
                                     dateStr = taulMsg.dispatchDateStr ?: todayStr,
                                     dateEpochMs = DateUtil.parseDate(taulMsg.dispatchDateStr)?.time ?: System.currentTimeMillis(),

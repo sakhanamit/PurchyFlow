@@ -265,24 +265,116 @@ fun TokenCard(
                 }
 
                 if (isDispatched && isLinkedWithToken) {
-                    Column(verticalArrangement = Arrangement.spacedBy(1.dp)) {
+                    // Always-visible MILL WEIGHMENT summary box directly under Grower Name
+                    Box(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .clip(RoundedCornerShape(10.dp))
+                            .background(Color(0xFFF0FDFA))
+                            .border(1.dp, Color(0xFF99F6E4), RoundedCornerShape(10.dp))
+                            .padding(horizontal = 10.dp, vertical = 8.dp)
+                    ) {
+                        Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                            Row(
+                                modifier = Modifier.fillMaxWidth(),
+                                horizontalArrangement = Arrangement.SpaceBetween,
+                                verticalAlignment = Alignment.CenterVertically
+                            ) {
+                                Box(
+                                    modifier = Modifier
+                                        .clip(RoundedCornerShape(6.dp))
+                                        .background(DispatchedTealBg)
+                                        .border(1.dp, DispatchedTealBorder, RoundedCornerShape(6.dp))
+                                        .padding(horizontal = 6.dp, vertical = 2.dp)
+                                ) {
+                                    Text(
+                                        text = "⚖️ MILL WEIGHMENT",
+                                        fontSize = 10.sp,
+                                        fontWeight = FontWeight.ExtraBold,
+                                        color = DispatchedTeal
+                                    )
+                                }
+                                Text(
+                                    text = "Weighed: ${token.dispatchDateStr ?: token.issueDateStr}",
+                                    fontSize = 10.5.sp,
+                                    fontWeight = FontWeight.SemiBold,
+                                    color = TextSecondary
+                                )
+                            }
+
+                            Row(
+                                modifier = Modifier.fillMaxWidth(),
+                                horizontalArrangement = Arrangement.SpaceBetween,
+                                verticalAlignment = Alignment.CenterVertically
+                            ) {
+                                Row(
+                                    verticalAlignment = Alignment.CenterVertically,
+                                    modifier = Modifier
+                                        .clip(RoundedCornerShape(6.dp))
+                                        .clickable {
+                                            val cm = context.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
+                                            cm.setPrimaryClip(ClipData.newPlainText("Receipt", cleanReceipt))
+                                            Toast.makeText(context, "Copied Receipt: $cleanReceipt", Toast.LENGTH_SHORT).show()
+                                        }
+                                ) {
+                                    Text(
+                                        text = "Mill Slip #$cleanReceipt",
+                                        fontSize = 12.5.sp,
+                                        fontWeight = FontWeight.Bold,
+                                        color = DispatchedTeal,
+                                        maxLines = 1,
+                                        softWrap = false,
+                                        overflow = TextOverflow.Ellipsis
+                                    )
+                                    Spacer(modifier = Modifier.width(4.dp))
+                                    Icon(
+                                        imageVector = Icons.Default.ContentCopy,
+                                        contentDescription = "Copy",
+                                        tint = DispatchedTeal,
+                                        modifier = Modifier.size(11.dp)
+                                    )
+                                }
+
+                                Text(
+                                    text = "Net: ${token.actualNettedWeight ?: "0ql"}",
+                                    fontSize = 12.5.sp,
+                                    fontWeight = FontWeight.ExtraBold,
+                                    color = DispatchedTeal,
+                                    maxLines = 1,
+                                    softWrap = false
+                                )
+                            }
+
+                            if (!token.grossWeight.isNullOrBlank() || !token.tareWeight.isNullOrBlank()) {
+                                Text(
+                                    text = "Gross: ${token.grossWeight ?: "-"} • Tare: ${token.tareWeight ?: "-"}",
+                                    fontSize = 10.5.sp,
+                                    color = TextSecondary
+                                )
+                            }
+                        }
+                    }
+
+                    // Expand/Collapse Token Toggle Row
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.End,
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
                         Text(
-                            text = "Purchy #${token.purchyNo}",
-                            fontSize = 12.5.sp,
-                            fontWeight = FontWeight.Medium,
-                            color = WhatsAppTextSecondary,
-                            maxLines = 1,
-                            softWrap = false,
-                            overflow = TextOverflow.Ellipsis
-                        )
-                        Text(
-                            text = "Mill Slip #$cleanReceipt",
-                            fontSize = 12.sp,
+                            text = if (isExpanded) "Hide Token" else "View Token",
+                            fontSize = 11.5.sp,
                             fontWeight = FontWeight.SemiBold,
-                            color = DispatchedTeal,
-                            maxLines = 1,
-                            softWrap = false,
-                            overflow = TextOverflow.Ellipsis
+                            color = if (isExpanded) Color(0xFF94A3B8) else SugarcaneGreenPrimary
+                        )
+                        Spacer(modifier = Modifier.width(2.dp))
+                        Icon(
+                            imageVector = Icons.Default.KeyboardArrowDown,
+                            contentDescription = if (isExpanded) "Hide Token" else "View Token",
+                            tint = if (isExpanded) Color(0xFF94A3B8) else SugarcaneGreenPrimary,
+                            modifier = Modifier
+                                .size(17.dp)
+                                .rotate(chevronRotation)
                         )
                     }
                 } else {
@@ -294,73 +386,73 @@ fun TokenCard(
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis
                     )
-                }
 
-                // Row 3: Status / Weight Badge (Left) + Expand Chevron (Right)
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.SpaceBetween,
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    if (isDispatched) {
-                        val displayWeight = token.actualNettedWeight ?: "0 ql"
-                        val cleanWeight = if (displayWeight.contains("Net", ignoreCase = true)) displayWeight else "Net: $displayWeight"
-                        ModernBadge(
-                            text = cleanWeight,
-                            textColor = DispatchedTeal,
-                            bgColor = DispatchedTealBg,
-                            borderColor = DispatchedTealBorder,
-                            icon = Icons.Default.CheckCircle
-                        )
-                    } else {
-                        when (urgencyLevel) {
-                            UrgencyLevel.EXPIRING_TODAY -> ModernBadge(
-                                text = urgencyText,
-                                textColor = UrgencyRed,
-                                bgColor = UrgencyRedBg,
-                                borderColor = UrgencyRedBorder,
-                                icon = Icons.Default.AccessTime
+                    // Row 3: Status / Weight Badge (Left) + Expand Chevron (Right)
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        if (isDispatched) {
+                            val displayWeight = token.actualNettedWeight ?: "0 ql"
+                            val cleanWeight = if (displayWeight.contains("Net", ignoreCase = true)) displayWeight else "Net: $displayWeight"
+                            ModernBadge(
+                                text = cleanWeight,
+                                textColor = DispatchedTeal,
+                                bgColor = DispatchedTealBg,
+                                borderColor = DispatchedTealBorder,
+                                icon = Icons.Default.CheckCircle
                             )
-                            UrgencyLevel.ONE_DAY_LEFT -> ModernBadge(
-                                text = urgencyText,
-                                textColor = UrgencyAmber,
-                                bgColor = UrgencyAmberBg,
-                                borderColor = UrgencyAmberBorder,
-                                icon = Icons.Default.AccessTime
+                        } else {
+                            when (urgencyLevel) {
+                                UrgencyLevel.EXPIRING_TODAY -> ModernBadge(
+                                    text = urgencyText,
+                                    textColor = UrgencyRed,
+                                    bgColor = UrgencyRedBg,
+                                    borderColor = UrgencyRedBorder,
+                                    icon = Icons.Default.AccessTime
+                                )
+                                UrgencyLevel.ONE_DAY_LEFT -> ModernBadge(
+                                    text = urgencyText,
+                                    textColor = UrgencyAmber,
+                                    bgColor = UrgencyAmberBg,
+                                    borderColor = UrgencyAmberBorder,
+                                    icon = Icons.Default.AccessTime
+                                )
+                                UrgencyLevel.TWO_DAYS_LEFT -> ModernBadge(
+                                    text = urgencyText,
+                                    textColor = UrgencyGreen,
+                                    bgColor = UrgencyGreenBg,
+                                    borderColor = UrgencyGreenBorder,
+                                    icon = Icons.Default.AccessTime
+                                )
+                                UrgencyLevel.EXPIRED -> ModernBadge(
+                                    text = "Expired",
+                                    textColor = UrgencyGrey,
+                                    bgColor = UrgencyGreyBg,
+                                    borderColor = UrgencyGreyBorder,
+                                    icon = Icons.Default.AccessTime
+                                )
+                            }
+                        }
+
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            Text(
+                                text = if (isExpanded) "Hide" else "Details",
+                                fontSize = 11.5.sp,
+                                fontWeight = FontWeight.SemiBold,
+                                color = Color(0xFF94A3B8)
                             )
-                            UrgencyLevel.TWO_DAYS_LEFT -> ModernBadge(
-                                text = urgencyText,
-                                textColor = UrgencyGreen,
-                                bgColor = UrgencyGreenBg,
-                                borderColor = UrgencyGreenBorder,
-                                icon = Icons.Default.AccessTime
-                            )
-                            UrgencyLevel.EXPIRED -> ModernBadge(
-                                text = "Expired",
-                                textColor = UrgencyGrey,
-                                bgColor = UrgencyGreyBg,
-                                borderColor = UrgencyGreyBorder,
-                                icon = Icons.Default.AccessTime
+                            Spacer(modifier = Modifier.width(2.dp))
+                            Icon(
+                                imageVector = Icons.Default.KeyboardArrowDown,
+                                contentDescription = if (isExpanded) "Collapse" else "Expand details",
+                                tint = Color(0xFF94A3B8),
+                                modifier = Modifier
+                                    .size(17.dp)
+                                    .rotate(chevronRotation)
                             )
                         }
-                    }
-
-                    Row(verticalAlignment = Alignment.CenterVertically) {
-                        Text(
-                            text = if (isExpanded) "Hide" else "Details",
-                            fontSize = 11.5.sp,
-                            fontWeight = FontWeight.SemiBold,
-                            color = Color(0xFF94A3B8)
-                        )
-                        Spacer(modifier = Modifier.width(2.dp))
-                        Icon(
-                            imageVector = Icons.Default.KeyboardArrowDown,
-                            contentDescription = if (isExpanded) "Collapse" else "Expand details",
-                            tint = Color(0xFF94A3B8),
-                            modifier = Modifier
-                                .size(17.dp)
-                                .rotate(chevronRotation)
-                        )
                     }
                 }
             }
@@ -379,8 +471,34 @@ fun TokenCard(
                         Spacer(modifier = Modifier.height(8.dp))
 
                         if (isLinkedWithToken) {
+                            // Linked Connection Divider (Mill Weighment is now always shown in the header above)
+                            Row(
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .padding(vertical = 3.dp),
+                                horizontalArrangement = Arrangement.Center,
+                                verticalAlignment = Alignment.CenterVertically
+                            ) {
+                                Icon(
+                                    imageVector = Icons.Default.Link,
+                                    contentDescription = null,
+                                    tint = SugarcaneGreenPrimary,
+                                    modifier = Modifier.size(14.dp)
+                                )
+                                Spacer(modifier = Modifier.width(4.dp))
+                                Text(
+                                    text = "CORRELATED CANE TOKEN",
+                                    fontSize = 10.5.sp,
+                                    fontWeight = FontWeight.Bold,
+                                    color = SugarcaneGreenPrimary,
+                                    letterSpacing = 0.5.sp
+                                )
+                            }
+
+                            Spacer(modifier = Modifier.height(6.dp))
+
                             // ==========================================
-                            // SEPARATED VIEW: 1. CANE TOKEN DETAILS
+                            // EXPANDABLE VIEW: CANE TOKEN DETAILS
                             // ==========================================
                             Box(
                                 modifier = Modifier
@@ -496,125 +614,6 @@ fun TokenCard(
                                             fontSize = 11.sp,
                                             fontWeight = FontWeight.SemiBold,
                                             color = Color(0xFF6D28D9)
-                                        )
-                                    }
-                                }
-                            }
-
-                            Spacer(modifier = Modifier.height(4.dp))
-
-                            // Linked Connection Divider
-                            Row(
-                                modifier = Modifier
-                                    .fillMaxWidth()
-                                    .padding(vertical = 3.dp),
-                                horizontalArrangement = Arrangement.Center,
-                                verticalAlignment = Alignment.CenterVertically
-                            ) {
-                                Icon(
-                                    imageVector = Icons.Default.Link,
-                                    contentDescription = null,
-                                    tint = DispatchedTeal,
-                                    modifier = Modifier.size(14.dp)
-                                )
-                                Spacer(modifier = Modifier.width(4.dp))
-                                Text(
-                                    text = "CORRELATED MILL WEIGHMENT",
-                                    fontSize = 10.5.sp,
-                                    fontWeight = FontWeight.Bold,
-                                    color = DispatchedTeal,
-                                    letterSpacing = 0.5.sp
-                                )
-                            }
-
-                            Spacer(modifier = Modifier.height(4.dp))
-
-                            // ==========================================
-                            // SEPARATED VIEW: 2. MILL WEIGHMENT DETAILS
-                            // ==========================================
-                            val cleanReceipt = token.weightReceiptNo
-                                ?.replace(Regex("^(?:#?MILL[-\\s]*|#)", RegexOption.IGNORE_CASE), "")
-                                ?.trim() ?: token.purchyNo
-
-                            Box(
-                                modifier = Modifier
-                                    .fillMaxWidth()
-                                    .clip(RoundedCornerShape(10.dp))
-                                    .background(Color(0xFFF0FDFA))
-                                    .border(1.dp, Color(0xFF99F6E4), RoundedCornerShape(10.dp))
-                                    .padding(10.dp)
-                            ) {
-                                Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                                    Row(
-                                        modifier = Modifier.fillMaxWidth(),
-                                        horizontalArrangement = Arrangement.SpaceBetween,
-                                        verticalAlignment = Alignment.CenterVertically
-                                    ) {
-                                        Box(
-                                            modifier = Modifier
-                                                .clip(RoundedCornerShape(6.dp))
-                                                .background(DispatchedTealBg)
-                                                .border(1.dp, DispatchedTealBorder, RoundedCornerShape(6.dp))
-                                                .padding(horizontal = 6.dp, vertical = 2.dp)
-                                        ) {
-                                            Text(
-                                                text = "⚖️ MILL WEIGHMENT",
-                                                fontSize = 11.sp,
-                                                fontWeight = FontWeight.ExtraBold,
-                                                color = DispatchedTeal
-                                            )
-                                        }
-                                        Text(
-                                            text = "Weighed: ${token.dispatchDateStr ?: token.issueDateStr}",
-                                            fontSize = 11.5.sp,
-                                            fontWeight = FontWeight.SemiBold,
-                                            color = TextSecondary
-                                        )
-                                    }
-
-                                    Row(
-                                        modifier = Modifier.fillMaxWidth(),
-                                        horizontalArrangement = Arrangement.SpaceBetween,
-                                        verticalAlignment = Alignment.CenterVertically
-                                    ) {
-                                        Row(
-                                            verticalAlignment = Alignment.CenterVertically,
-                                            modifier = Modifier
-                                                .clip(RoundedCornerShape(6.dp))
-                                                .clickable {
-                                                    val cm = context.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
-                                                    cm.setPrimaryClip(ClipData.newPlainText("Receipt", cleanReceipt))
-                                                    Toast.makeText(context, "Copied Receipt: $cleanReceipt", Toast.LENGTH_SHORT).show()
-                                                }
-                                        ) {
-                                            Text(
-                                                text = "Mill Slip #$cleanReceipt",
-                                                fontSize = 13.sp,
-                                                fontWeight = FontWeight.Bold,
-                                                color = DispatchedTeal
-                                            )
-                                            Spacer(modifier = Modifier.width(4.dp))
-                                            Icon(
-                                                imageVector = Icons.Default.ContentCopy,
-                                                contentDescription = "Copy",
-                                                tint = DispatchedTeal,
-                                                modifier = Modifier.size(11.dp)
-                                            )
-                                        }
-
-                                        Text(
-                                            text = "Net: ${token.actualNettedWeight ?: "0ql"}",
-                                            fontSize = 13.5.sp,
-                                            fontWeight = FontWeight.ExtraBold,
-                                            color = DispatchedTeal
-                                        )
-                                    }
-
-                                    if (!token.grossWeight.isNullOrBlank() || !token.tareWeight.isNullOrBlank()) {
-                                        Text(
-                                            text = "Gross: ${token.grossWeight ?: "-"} • Tare: ${token.tareWeight ?: "-"}",
-                                            fontSize = 11.5.sp,
-                                            color = TextSecondary
                                         )
                                     }
                                 }
@@ -918,7 +917,7 @@ fun TokenCard(
                                 )
                                 Spacer(modifier = Modifier.width(4.dp))
                                 Text(
-                                    text = "Delete Message",
+                                    text = "Delete",
                                     fontSize = 11.5.sp,
                                     fontWeight = FontWeight.Bold
                                 )
@@ -963,7 +962,7 @@ fun TokenCard(
             },
             text = {
                 Text(
-                    text = "You are about to delete Purchy #${token.purchyNo} for $cleanGrowerName.\n\nThis record will be removed from your active ledger (kept archived for audit safety). Please make sure you no longer need it here.",
+                    text = "You are about to permanently delete Purchy #${token.purchyNo} for $cleanGrowerName.\n\nThis record will be removed from the app completely (not archived) and cannot be undone.",
                     fontSize = 13.5.sp,
                     color = TextSecondary,
                     lineHeight = 19.sp
