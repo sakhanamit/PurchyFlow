@@ -21,7 +21,8 @@ data class ScannedReceiptData(
     val dateStr: String = "",               // e.g. "18-11-2026"
     val dateEpochMs: Long = 0L,
     val millOrSociety: String = "Triveni Deoband",
-    val rawOcrText: String = ""
+    val rawOcrText: String = "",
+    val isLocalJaggery: Boolean = false
 )
 
 /**

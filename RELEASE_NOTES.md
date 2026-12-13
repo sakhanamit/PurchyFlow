@@ -1,6 +1,16 @@
 # PurchyFlow Release Notes
 
-## v1.2.2 (Latest) — 2026-12-13
+## v1.2.3 (Latest) — 2026-12-13
+
+### Highlights
+- **Local Jaggery (`Kolhu`) Handwritten Receipt Support**:
+  - Added a 3-option selector in Manual Add: **`Mill Receipt`** | **`Local Jaggery`** | **`Cane Token`**.
+  - Accepts any short alphanumeric handwritten slip number (`1`, `42`, `A-12`, etc.) with optional Grower Code.
+  - Saves with a unique internal `JAG-<date>-<slip>` key (preventing collisions between different jaggery makers) and skips `CorrelationEngine` so local slips never merge into sugar mill `CANEDEPTT` tokens.
+- **Automatic CAPS Input**: All user-entered text (`ManualAddDialog` fields, `SmsPasteDialog` typing & clipboard paste, and the dashboard search bar) now automatically converts to uppercase.
+- **Protected Manual Entries**: Tightened `deleteCorruptedOrPlaceholderRecords()` so manually entered records (`Manual Entry:...`) are never auto-deleted on app startup.
+
+## v1.2.2 — 2026-12-13
 
 ### Highlights
 - **Restored Token-to-Dispatch Correlation**:

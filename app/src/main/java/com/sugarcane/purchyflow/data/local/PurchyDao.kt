@@ -273,7 +273,12 @@ interface PurchyDao {
     /**
      * Purges corrupted, placeholder, or empty dummy records.
      */
-    @Query("DELETE FROM purchy_tokens WHERE growerName = 'GROWER' OR growerName = '' OR purchyNo = ''")
+    @Query("""
+        DELETE FROM purchy_tokens 
+        WHERE (growerName = 'GROWER' OR growerName = '' OR purchyNo = '')
+          AND (rawTokenMessage IS NULL OR rawTokenMessage NOT LIKE 'Manual Entry:%')
+          AND (rawReceiptMessage IS NULL OR rawReceiptMessage NOT LIKE 'Manual Entry:%')
+    """)
     suspend fun deleteCorruptedOrPlaceholderRecords(): Int
 
     /**

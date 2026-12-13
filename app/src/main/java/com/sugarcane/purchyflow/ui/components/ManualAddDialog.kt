@@ -174,7 +174,7 @@ fun ManualAddDialog(
                     }
                 }
 
-                // Record Type Selector (Modern Segmented Pills)
+                // Record Type Selector (Mill Receipt | Local Jaggery | Cane Token)
                 Row(
                     modifier = Modifier
                         .fillMaxWidth()
@@ -183,7 +183,7 @@ fun ManualAddDialog(
                         .padding(4.dp),
                     horizontalArrangement = Arrangement.spacedBy(4.dp)
                 ) {
-                    // Option 0: Weighment Receipt (Dispatched)
+                    // Option 0: Mill Weighment Receipt (Dispatched)
                     Box(
                         modifier = Modifier
                             .weight(1f)
@@ -194,10 +194,30 @@ fun ManualAddDialog(
                         contentAlignment = Alignment.Center
                     ) {
                         Text(
-                            text = "Weighment Receipt",
-                            fontSize = 12.5.sp,
+                            text = "Mill Receipt",
+                            fontSize = 11.5.sp,
                             fontWeight = if (recordType == 0) FontWeight.Bold else FontWeight.Medium,
-                            color = if (recordType == 0) DispatchedTeal else Color(0xFF64748B)
+                            color = if (recordType == 0) DispatchedTeal else Color(0xFF64748B),
+                            maxLines = 1
+                        )
+                    }
+
+                    // Option 2: Local Jaggery (Kolhu) Handwritten Receipt
+                    Box(
+                        modifier = Modifier
+                            .weight(1f)
+                            .clip(RoundedCornerShape(10.dp))
+                            .background(if (recordType == 2) Color.White else Color.Transparent)
+                            .clickable { recordType = 2 }
+                            .padding(vertical = 8.dp),
+                        contentAlignment = Alignment.Center
+                    ) {
+                        Text(
+                            text = "Local Jaggery",
+                            fontSize = 11.5.sp,
+                            fontWeight = if (recordType == 2) FontWeight.Bold else FontWeight.Medium,
+                            color = if (recordType == 2) Color(0xFFB45309) else Color(0xFF64748B),
+                            maxLines = 1
                         )
                     }
 
@@ -212,10 +232,11 @@ fun ManualAddDialog(
                         contentAlignment = Alignment.Center
                     ) {
                         Text(
-                            text = "Active Cane Token",
-                            fontSize = 12.5.sp,
+                            text = "Cane Token",
+                            fontSize = 11.5.sp,
                             fontWeight = if (recordType == 1) FontWeight.Bold else FontWeight.Medium,
-                            color = if (recordType == 1) ModernTonalEmerald else Color(0xFF64748B)
+                            color = if (recordType == 1) ModernTonalEmerald else Color(0xFF64748B),
+                            maxLines = 1
                         )
                     }
                 }
@@ -223,7 +244,7 @@ fun ManualAddDialog(
                 // Box 1: Grower Name
                 OutlinedTextField(
                     value = growerName,
-                    onValueChange = { growerName = it },
+                    onValueChange = { growerName = it.uppercase(Locale.ROOT) },
                     label = { Text("Grower Name *", fontSize = 13.sp) },
                     placeholder = { Text("e.g. DEEPAK VERMA", fontSize = 12.5.sp, color = Color.LightGray) },
                     leadingIcon = {
@@ -231,7 +252,7 @@ fun ManualAddDialog(
                     },
                     shape = RoundedCornerShape(14.dp),
                     singleLine = true,
-                    keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Words),
+                    keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Characters),
                     colors = OutlinedTextFieldDefaults.colors(
                         focusedBorderColor = ModernTonalEmerald,
                         unfocusedBorderColor = Color(0xFFCBD5E1)
@@ -242,7 +263,7 @@ fun ManualAddDialog(
                 // Box 2: Date
                 OutlinedTextField(
                     value = dateStr,
-                    onValueChange = { dateStr = it },
+                    onValueChange = { dateStr = it.uppercase(Locale.ROOT) },
                     label = { Text("Date (DD-MM-YYYY) *", fontSize = 13.sp) },
                     placeholder = { Text("e.g. 18-11-2026", fontSize = 12.5.sp, color = Color.LightGray) },
                     leadingIcon = {
@@ -269,14 +290,15 @@ fun ManualAddDialog(
                 // Box 3: Grower Code
                 OutlinedTextField(
                     value = growerCode,
-                    onValueChange = { growerCode = it },
-                    label = { Text("Grower Code (Village/Grower) *", fontSize = 13.sp) },
+                    onValueChange = { growerCode = it.uppercase(Locale.ROOT) },
+                    label = { Text(if (recordType == 2) "Grower Code (Optional)" else "Grower Code (Village/Grower) *", fontSize = 13.sp) },
                     placeholder = { Text("e.g. 5501/34 or 5501/45", fontSize = 12.5.sp, color = Color.LightGray) },
                     leadingIcon = {
                         Icon(Icons.Default.Numbers, contentDescription = null, tint = ModernTonalEmerald, modifier = Modifier.size(19.dp))
                     },
                     shape = RoundedCornerShape(14.dp),
                     singleLine = true,
+                    keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Characters),
                     colors = OutlinedTextFieldDefaults.colors(
                         focusedBorderColor = ModernTonalEmerald,
                         unfocusedBorderColor = Color(0xFFCBD5E1)
@@ -287,15 +309,19 @@ fun ManualAddDialog(
                 // Box 4: Receipt / Purchy Number
                 OutlinedTextField(
                     value = receiptNo,
-                    onValueChange = { receiptNo = it },
-                    label = { Text("Receipt / Purchy Number *", fontSize = 13.sp) },
-                    placeholder = { Text("e.g. 8800101 or 700100200304", fontSize = 12.5.sp, color = Color.LightGray) },
+                    onValueChange = { receiptNo = it.uppercase(Locale.ROOT) },
+                    label = { Text(if (recordType == 2) "Handwritten Slip No. *" else "Receipt / Purchy Number *", fontSize = 13.sp) },
+                    placeholder = { Text(if (recordType == 2) "e.g. 1, 42, A-12 (any length)" else "e.g. 8800101 or 700100200304", fontSize = 12.5.sp, color = Color.LightGray) },
                     leadingIcon = {
                         Icon(Icons.Default.Receipt, contentDescription = null, tint = ModernTonalEmerald, modifier = Modifier.size(19.dp))
                     },
                     shape = RoundedCornerShape(14.dp),
                     singleLine = true,
-                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+                    keyboardOptions = if (recordType == 2) {
+                        KeyboardOptions(capitalization = KeyboardCapitalization.Characters, keyboardType = KeyboardType.Text)
+                    } else {
+                        KeyboardOptions(keyboardType = KeyboardType.Number)
+                    },
                     colors = OutlinedTextFieldDefaults.colors(
                         focusedBorderColor = ModernTonalEmerald,
                         unfocusedBorderColor = Color(0xFFCBD5E1)
@@ -344,8 +370,8 @@ fun ManualAddDialog(
 
                     Button(
                         onClick = {
-                            val cleanName = growerName.trim().replace(Regex("/+"), " / ").trimEnd('/', ' ')
-                            val cleanReceipt = receiptNo.replace(Regex("^(?:#?MILL[-\\s]*|#)", RegexOption.IGNORE_CASE), "").trim()
+                            val cleanName = growerName.trim().uppercase(Locale.ROOT).replace(Regex("/+"), " / ").trimEnd('/', ' ')
+                            val cleanReceipt = receiptNo.uppercase(Locale.ROOT).replace(Regex("^(?:#?MILL[-\\s]*|#)", RegexOption.IGNORE_CASE), "").trim()
 
                             if (cleanName.isBlank()) {
                                 Toast.makeText(context, "Please enter Grower Name", Toast.LENGTH_SHORT).show()
@@ -359,8 +385,9 @@ fun ManualAddDialog(
                             val dateEpoch = DateUtil.parseDate(dateStr.trim())?.time ?: System.currentTimeMillis()
                             val weightVal = netWeight.trim().toDoubleOrNull()
 
-                            if (recordType == 0) {
-                                // Save as Dispatched Weighment Receipt (allow CorrelationEngine to match active token)
+                            if (recordType == 0 || recordType == 2) {
+                                val isJaggery = recordType == 2
+                                // Save as Dispatched Weighment Receipt (Local Jaggery skips correlation & allows short slip numbers)
                                 val scanned = ScannedReceiptData(
                                     millPurchyNo = cleanReceipt,
                                     societyPurchyNo = "",
@@ -369,8 +396,9 @@ fun ManualAddDialog(
                                     netWeight = weightVal ?: 0.0,
                                     dateStr = dateStr.trim(),
                                     dateEpochMs = dateEpoch,
-                                    millOrSociety = "Mill Weighment",
-                                    rawOcrText = "Manual Entry: $cleanName, Code:${growerCode.trim()}, Receipt:$cleanReceipt, Wt:$weightVal"
+                                    millOrSociety = if (isJaggery) "LOCAL JAGGERY" else "Mill Weighment",
+                                    rawOcrText = "Manual Entry: $cleanName, Code:${growerCode.trim()}, Receipt:$cleanReceipt, Wt:$weightVal${if (isJaggery) ", LOCAL JAGGERY" else ""}",
+                                    isLocalJaggery = isJaggery
                                 )
                                 viewModel.saveScannedReceipt(scanned, context)
                             } else {

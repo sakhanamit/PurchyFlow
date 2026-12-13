@@ -500,11 +500,51 @@ class PurchyRepository(private val dao: PurchyDao) {
             .replace(Regex("^(?:#?MILL[-\\s]*|#)", RegexOption.IGNORE_CASE), "")
             .trim()
 
+        val netWeightStr = scanned.netWeight?.let { String.format(java.util.Locale.ENGLISH, "%.2f QTL", it) } ?: "0 QTL"
+
+        // Local Jaggery / Kolhu handwritten receipt:
+        // Never correlate against sugar mill CANEDEPTT tokens and allow any short slip number (1, 42, A-12, etc.).
+        if (scanned.isLocalJaggery) {
+            val safeSlip = cleanMillReceipt.replace(Regex("[^A-Za-z0-9-]"), "").ifEmpty { "${System.currentTimeMillis() % 100000}" }
+            val dateSlug = dispatchDateStr.replace(Regex("[^0-9]"), "").ifEmpty { "DATE" }
+            var uniqueKey = "JAG-$dateSlug-$safeSlip"
+            if (dao.getByPurchyNo(uniqueKey) != null) {
+                uniqueKey = "JAG-$dateSlug-$safeSlip-${System.currentTimeMillis() % 10000}"
+            }
+            val jaggeryRecord = PurchyToken(
+                purchyNo = uniqueKey,
+                growerName = scanned.growerName.ifEmpty { "LOCAL GROWER" },
+                growerCode = scanned.growerCode,
+                ugc = "",
+                caneType = scanned.caneType,
+                fc = "",
+                allottedWeight = netWeightStr,
+                allottedWeightNumber = scanned.netWeight ?: 0.0,
+                issueDateStr = dispatchDateStr,
+                issueDateEpochMs = dispatchDateEpoch,
+                validUntilStr = dispatchDateStr,
+                validUntilEpochMs = dispatchDateEpoch,
+                society = scanned.millOrSociety.ifBlank { "LOCAL JAGGERY" },
+                centre = "JAGGERY",
+                actualNettedWeight = netWeightStr,
+                actualNettedWeightNumber = scanned.netWeight ?: 0.0,
+                dispatchDateStr = dispatchDateStr,
+                dispatchDateEpochMs = dispatchDateEpoch,
+                weightReceiptNo = cleanMillReceipt.ifEmpty { safeSlip },
+                grossWeight = scanned.grossWeight?.let { "$it" },
+                tareWeight = scanned.tareWeight?.let { "$it" },
+                status = TokenStatus.DISPATCHED,
+                rawReceiptMessage = scanned.rawOcrText
+            )
+            val rowId = dao.insertToken(jaggeryRecord)
+            Log.i(TAG, "Saved local jaggery receipt #$cleanMillReceipt as $uniqueKey, rowId=$rowId")
+            return@withContext rowId > 0
+        }
+
         // 1. Check duplicate by numbers (Purchy No or Mill Receipt No)
         var existingToken = dao.findDuplicateByNumbers(cleanSocietyPurchy, cleanMillReceipt)
 
         val isMillSlipOnly = cleanSocietyPurchy.isEmpty() || cleanSocietyPurchy == cleanMillReceipt
-        val netWeightStr = scanned.netWeight?.let { String.format(java.util.Locale.ENGLISH, "%.2f QTL", it) } ?: "0 QTL"
 
         // 2. Correlate Mill Weighment / Dispatched receipt against unmatched tokens using CorrelationEngine
         // (normalizes grower codes, checks UGC, fuzzy name match, and date alignment).

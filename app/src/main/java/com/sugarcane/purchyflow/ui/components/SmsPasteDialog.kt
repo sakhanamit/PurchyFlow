@@ -173,7 +173,7 @@ fun SmsPasteDialog(
             // Text Input Area
             OutlinedTextField(
                 value = pastedText,
-                onValueChange = { pastedText = it },
+                onValueChange = { pastedText = it.uppercase(Locale.ROOT) },
                 placeholder = {
                     Text(
                         text = if (isTokensTarget)
@@ -207,7 +207,7 @@ fun SmsPasteDialog(
                     onClick = {
                         val clip = clipboardManager.getText()?.text
                         if (!clip.isNullOrBlank()) {
-                            pastedText = clip.trim()
+                            pastedText = clip.trim().uppercase(Locale.ROOT)
                             Toast.makeText(context, "Pasted from clipboard", Toast.LENGTH_SHORT).show()
                         } else {
                             Toast.makeText(context, "Clipboard is empty", Toast.LENGTH_SHORT).show()

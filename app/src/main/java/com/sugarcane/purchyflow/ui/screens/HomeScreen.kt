@@ -903,7 +903,7 @@ fun HomeScreen(
                             }
                             BasicTextField(
                                 value = searchQuery,
-                                onValueChange = { viewModel.onSearchQueryChanged(it) },
+                                onValueChange = { viewModel.onSearchQueryChanged(it.uppercase(Locale.ROOT)) },
                                 singleLine = true,
                                 maxLines = 1,
                                 textStyle = TextStyle(
