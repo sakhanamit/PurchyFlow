@@ -48,20 +48,21 @@ object DateUtil {
 
     /**
      * Cane Season Window:
-     * Sugarcane crushing year runs from November 1st to April 30th of the following year (~6 months).
+     * Sugarcane crushing year runs from November 1st to April 30th of the following year,
+     * with a 1-month buffer before and after (October 1st to May 31st).
      * Calculates the exact start and end boundaries for the current active cane season.
      */
     fun getCurrentCaneSeason(referenceTimeMs: Long = System.currentTimeMillis()): CaneSeason {
         val cal = Calendar.getInstance().apply { timeInMillis = referenceTimeMs }
         val year = cal.get(Calendar.YEAR)
-        val month = cal.get(Calendar.MONTH) // Calendar.NOVEMBER = 10, Calendar.APRIL = 3
+        val month = cal.get(Calendar.MONTH) // Calendar.OCTOBER = 9, Calendar.MAY = 4
 
-        val startYear = if (month >= Calendar.NOVEMBER) year else year - 1
+        val startYear = if (month >= Calendar.OCTOBER) year else year - 1
         val endYear = startYear + 1
 
         val startCal = Calendar.getInstance().apply {
             set(Calendar.YEAR, startYear)
-            set(Calendar.MONTH, Calendar.NOVEMBER)
+            set(Calendar.MONTH, Calendar.OCTOBER)
             set(Calendar.DAY_OF_MONTH, 1)
             set(Calendar.HOUR_OF_DAY, 0)
             set(Calendar.MINUTE, 0)
@@ -71,8 +72,8 @@ object DateUtil {
 
         val endCal = Calendar.getInstance().apply {
             set(Calendar.YEAR, endYear)
-            set(Calendar.MONTH, Calendar.APRIL)
-            set(Calendar.DAY_OF_MONTH, 30)
+            set(Calendar.MONTH, Calendar.MAY)
+            set(Calendar.DAY_OF_MONTH, 31)
             set(Calendar.HOUR_OF_DAY, 23)
             set(Calendar.MINUTE, 59)
             set(Calendar.SECOND, 59)

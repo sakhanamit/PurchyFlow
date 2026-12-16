@@ -86,6 +86,9 @@ class MainActivity : FragmentActivity() {
         setContent {
             PurchyFlowTheme {
                 val isPermissionGranted by viewModel.isPermissionGranted.collectAsState()
+                val hasSmsPermission by viewModel.hasSmsPermission.collectAsState()
+                val isNotificationListenerEnabled by viewModel.isNotificationListenerEnabled.collectAsState()
+                val showNotificationDisclosure by viewModel.showNotificationDisclosure.collectAsState()
                 var hasSeenWelcome by remember {
                     mutableStateOf(prefs.getBoolean("has_seen_welcome", false))
                 }
@@ -107,12 +110,53 @@ class MainActivity : FragmentActivity() {
                     } else if (!hasSeenWelcome) {
                         WelcomeScreen(
                             isPermissionGranted = isPermissionGranted,
+                            hasSmsPermission = hasSmsPermission,
+                            hasNotificationAccess = isNotificationListenerEnabled,
                             onRequestPermission = { requestRequiredPermissions() },
                             onContinueToHome = {
                                 prefs.edit().putBoolean("has_seen_welcome", true).apply()
                                 hasSeenWelcome = true
                             }
                         )
+
+                        if (showNotificationDisclosure) {
+                            androidx.compose.material3.AlertDialog(
+                                onDismissRequest = { viewModel.dismissNotificationDisclosure() },
+                                title = {
+                                    Text(
+                                        text = "Notification Access Disclosure",
+                                        fontWeight = androidx.compose.ui.text.font.FontWeight.Bold,
+                                        fontSize = 17.sp
+                                    )
+                                },
+                                text = {
+                                    Text(
+                                        text = "PurchyFlow uses Notification Access solely to read incoming sugarcane token (CANEDEPTT) and sugar mill weighment alerts so your 2-day deadlines and mill weights are tracked automatically.\n\n" +
+                                            "• Strictly Offline: All processing happens on your device with zero internet access.\n" +
+                                            "• Zero Retention of Other Alerts: Bank OTPs, personal chats, and non-mill notifications are discarded immediately in memory and never stored or shared.",
+                                        fontSize = 13.5.sp,
+                                        lineHeight = 19.sp
+                                    )
+                                },
+                                confirmButton = {
+                                    androidx.compose.material3.Button(
+                                        onClick = { viewModel.proceedToNotificationSettings(this@MainActivity) },
+                                        colors = androidx.compose.material3.ButtonDefaults.buttonColors(
+                                            containerColor = com.sugarcane.purchyflow.ui.theme.ModernTonalEmerald
+                                        )
+                                    ) {
+                                        Text("Open Settings", fontWeight = androidx.compose.ui.text.font.FontWeight.Bold)
+                                    }
+                                },
+                                dismissButton = {
+                                    androidx.compose.material3.TextButton(
+                                        onClick = { viewModel.dismissNotificationDisclosure() }
+                                    ) {
+                                        Text("Not Now")
+                                    }
+                                }
+                            )
+                        }
                     } else {
                         HomeScreen(
                             viewModel = viewModel,

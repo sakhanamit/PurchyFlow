@@ -1,6 +1,23 @@
 # PurchyFlow Release Notes
 
-## v1.2.3 (Latest) — 2026-12-13
+## v1.2.4 (Latest) — 2026-12-16
+
+### Highlights
+- **Portable JSON Backup & Restore**:
+  - Added **Backup & Restore** in the 3-dot overflow menu (`BackupManager` + `BackupRestoreDialog`) to save or share all records (Active Tokens, Dispatched Receipts, Expired, Archived, and Local Jaggery / Charkhi entries) as a portable `.json` file and restore/merge them across reinstalls or devices.
+- **Smart SMS Identification & Auto-Routing**:
+  - `SmsPasteDialog` now routes pasted SMS messages automatically to **TOKENS** or **DISPATCHED** based on the detected SMS type, regardless of which tab the dialog was opened from.
+  - Upgraded `TokenMessageParser.identifyMessageType()` to a weighted confidence classifier with fast substring pre-checks, and added on-device `SmsPatternLearner` so PurchyFlow learns new regional SMS formats over time.
+- **Local Charkhi / Jaggery Receipt Protection & Extended Season Window**:
+  - Excluded `JAG-*` / `JAGGERY` / `LOCAL JAGGERY` records from `getStandaloneDispatchedReceipts()`, `correlateAllUnmatched()`, and `deleteOutsideSeason()`, and protected `Manual Entry:%` records from season-window deletion.
+  - Extended `DateUtil.getCurrentCaneSeason()` acceptance window by 1 month before and 1 month after (**October 1 – May 31**).
+- **New Midnight Navy & Gold App Icon + Welcome Permissions Flow**:
+  - Updated the app launcher icon and brand emblem to **Midnight Navy & Amber Gold** for crisp contrast against the green splash/welcome theme.
+  - Added per-permission status rows (**SMS Inbox Access** & **Notification Auto-Sync**) with animated Granted/Pending colors on `WelcomeScreen` and automatic navigation to the Dashboard once permissions are granted.
+- **In-App Updater**:
+  - Added `AppUpdater` support for seamless in-app APK updates.
+
+## v1.2.3 — 2026-12-13
 
 ### Highlights
 - **Local Jaggery (`Kolhu`) Handwritten Receipt Support**:

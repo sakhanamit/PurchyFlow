@@ -80,6 +80,16 @@ class PurchyViewModel(private val repository: PurchyRepository) : ViewModel() {
     private val _showExportDialog = MutableStateFlow(false)
     val showExportDialog: StateFlow<Boolean> = _showExportDialog.asStateFlow()
 
+    private val _showBackupDialog = MutableStateFlow(false)
+    val showBackupDialog: StateFlow<Boolean> = _showBackupDialog.asStateFlow()
+
+    private val _isBackupBusy = MutableStateFlow(false)
+    val isBackupBusy: StateFlow<Boolean> = _isBackupBusy.asStateFlow()
+
+    fun setBackupDialogVisible(visible: Boolean) {
+        _showBackupDialog.value = visible
+    }
+
     private val _showNotificationDisclosure = MutableStateFlow(false)
     val showNotificationDisclosure: StateFlow<Boolean> = _showNotificationDisclosure.asStateFlow()
 
@@ -227,11 +237,15 @@ class PurchyViewModel(private val repository: PurchyRepository) : ViewModel() {
     }
 
     fun checkPermissions(context: Context) {
+        val hasReadSms = ContextCompat.checkSelfPermission(
+            context,
+            Manifest.permission.READ_SMS
+        ) == PackageManager.PERMISSION_GRANTED
         val hasNotif = TextMessageNotificationListener.isNotificationServiceEnabled(context)
 
-        _hasSmsPermission.value = hasNotif
+        _hasSmsPermission.value = hasReadSms
         _isNotificationListenerEnabled.value = hasNotif
-        _isPermissionGranted.value = hasNotif
+        _isPermissionGranted.value = hasReadSms && hasNotif
 
         if (!hasTriggeredInitialSync) {
             hasTriggeredInitialSync = true
@@ -511,6 +525,80 @@ class PurchyViewModel(private val repository: PurchyRepository) : ViewModel() {
                 Toast.makeText(context, "PDF export error: ${e.message}", Toast.LENGTH_LONG).show()
             } finally {
                 _isExporting.value = false
+            }
+        }
+    }
+
+    fun backupToUri(uri: android.net.Uri, context: Context) {
+        viewModelScope.launch {
+            try {
+                _isBackupBusy.value = true
+                val tokens = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
+                    repository.getAllTokensForBackup()
+                }
+                val count = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
+                    com.sugarcane.purchyflow.export.BackupManager.writeBackupToUri(context, uri, tokens)
+                }
+                Toast.makeText(
+                    context,
+                    "Backup saved ($count records)",
+                    Toast.LENGTH_LONG
+                ).show()
+                _showBackupDialog.value = false
+            } catch (e: Exception) {
+                Toast.makeText(context, "Backup failed: ${e.message}", Toast.LENGTH_LONG).show()
+            } finally {
+                _isBackupBusy.value = false
+            }
+        }
+    }
+
+    fun shareBackup(context: Context) {
+        viewModelScope.launch {
+            try {
+                _isBackupBusy.value = true
+                val tokens = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
+                    repository.getAllTokensForBackup()
+                }
+                if (tokens.isEmpty()) {
+                    Toast.makeText(context, "No records available to back up yet", Toast.LENGTH_LONG).show()
+                    return@launch
+                }
+                val file = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
+                    com.sugarcane.purchyflow.export.BackupManager.createShareableBackupFile(context, tokens)
+                }
+                ExcelReportGenerator.shareReportFile(context, file, "application/json")
+                _showBackupDialog.value = false
+            } catch (e: Exception) {
+                Toast.makeText(context, "Backup share error: ${e.message}", Toast.LENGTH_LONG).show()
+            } finally {
+                _isBackupBusy.value = false
+            }
+        }
+    }
+
+    fun restoreFromUri(uri: android.net.Uri, context: Context) {
+        viewModelScope.launch {
+            try {
+                _isBackupBusy.value = true
+                val tokens = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
+                    com.sugarcane.purchyflow.export.BackupManager.readBackupFromUri(context, uri)
+                }
+                if (tokens.isEmpty()) {
+                    Toast.makeText(context, "No valid records found in backup file", Toast.LENGTH_LONG).show()
+                    return@launch
+                }
+                val summary = repository.restoreFromBackup(tokens)
+                Toast.makeText(
+                    context,
+                    "Restored ${summary.totalInFile} records (${summary.insertedCount} new, ${summary.updatedCount} updated)",
+                    Toast.LENGTH_LONG
+                ).show()
+                _showBackupDialog.value = false
+            } catch (e: Exception) {
+                Toast.makeText(context, "Restore failed: ${e.message}", Toast.LENGTH_LONG).show()
+            } finally {
+                _isBackupBusy.value = false
             }
         }
     }

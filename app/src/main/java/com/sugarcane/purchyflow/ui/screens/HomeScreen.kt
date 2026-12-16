@@ -44,6 +44,7 @@ import androidx.compose.material.icons.filled.Info
 import androidx.compose.material.icons.filled.Language
 import androidx.compose.material.icons.filled.MoreVert
 import androidx.compose.material.icons.filled.NotificationsActive
+import androidx.compose.material.icons.filled.Restore
 import androidx.compose.material.icons.filled.Scale
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.filled.Settings
@@ -81,6 +82,11 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.rememberCoroutineScope
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
+import com.sugarcane.purchyflow.util.AppUpdater
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -99,7 +105,9 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.sugarcane.purchyflow.R
 import com.sugarcane.purchyflow.data.model.PurchyToken
+import com.sugarcane.purchyflow.export.BackupManager
 import com.sugarcane.purchyflow.ui.components.AddActionChooserDialog
+import com.sugarcane.purchyflow.ui.components.BackupRestoreDialog
 import com.sugarcane.purchyflow.ui.components.ExportFormatDialog
 import com.sugarcane.purchyflow.ui.components.ImportDataDialog
 import com.sugarcane.purchyflow.ui.components.ManualAddDialog
@@ -149,13 +157,18 @@ fun HomeScreen(
     val selectedFilter by viewModel.selectedFilterChip.collectAsState()
     val selectedDispatchedFilter by viewModel.selectedDispatchedFilterChip.collectAsState()
     val isPermissionGranted by viewModel.isPermissionGranted.collectAsState()
+    val hasSmsPermission by viewModel.hasSmsPermission.collectAsState()
+    val isNotificationListenerEnabled by viewModel.isNotificationListenerEnabled.collectAsState()
     val isExporting by viewModel.isExporting.collectAsState()
     val isImporting by viewModel.isImporting.collectAsState()
     val isSyncing by viewModel.isSyncing.collectAsState()
     val showExportDialog by viewModel.showExportDialog.collectAsState()
+    val showBackupDialog by viewModel.showBackupDialog.collectAsState()
+    val isBackupBusy by viewModel.isBackupBusy.collectAsState()
 
     var showActionChooserDialog by remember { mutableStateOf(false) }
     var showManualAddDialog by remember { mutableStateOf(false) }
+    val coroutineScope = rememberCoroutineScope()
     var showSmsPasteDialog by remember { mutableStateOf(false) }
     var showImportDataDialog by remember { mutableStateOf(false) }
     var showOverflowMenu by remember { mutableStateOf(false) }
@@ -179,6 +192,23 @@ fun HomeScreen(
     ) { uri: Uri? ->
         if (uri != null) {
             viewModel.importExcelFile(uri, context)
+        }
+    }
+
+    // SAF launchers for portable JSON Backup & Restore
+    val backupSaveLauncher = rememberLauncherForActivityResult(
+        contract = ActivityResultContracts.CreateDocument("application/json")
+    ) { uri: Uri? ->
+        if (uri != null) {
+            viewModel.backupToUri(uri, context)
+        }
+    }
+
+    val backupRestoreLauncher = rememberLauncherForActivityResult(
+        contract = ActivityResultContracts.OpenDocument()
+    ) { uri: Uri? ->
+        if (uri != null) {
+            viewModel.restoreFromUri(uri, context)
         }
     }
 
@@ -507,6 +537,38 @@ fun HomeScreen(
                                 }
                             )
 
+                            // 3b. Backup & Restore (.json)
+                            DropdownMenuItem(
+                                contentPadding = PaddingValues(horizontal = 14.dp, vertical = 4.dp),
+                                text = {
+                                    Row(verticalAlignment = Alignment.CenterVertically) {
+                                        Box(
+                                            modifier = Modifier
+                                                .size(34.dp)
+                                                .clip(RoundedCornerShape(10.dp))
+                                                .background(Color(0xFFFFFBEB)),
+                                            contentAlignment = Alignment.Center
+                                        ) {
+                                            Icon(
+                                                imageVector = Icons.Default.Restore,
+                                                contentDescription = null,
+                                                tint = Color(0xFFB45309),
+                                                modifier = Modifier.size(18.dp)
+                                            )
+                                        }
+                                        Spacer(modifier = Modifier.width(11.dp))
+                                        Column {
+                                            Text(strings.menuBackupRestore, fontWeight = FontWeight.SemiBold, fontSize = 13.5.sp, color = TextPrimary)
+                                            Text(strings.menuBackupRestoreDesc, fontSize = 11.sp, color = TextSecondary)
+                                        }
+                                    }
+                                },
+                                onClick = {
+                                    showOverflowMenu = false
+                                    viewModel.setBackupDialogVisible(true)
+                                }
+                            )
+
                             HorizontalDivider(color = Color(0xFFF1F5F9))
 
                             // 4. Permissions (Notifications, Read SMS & Storage)
@@ -664,18 +726,14 @@ fun HomeScreen(
                                 },
                                 onClick = {
                                     showOverflowMenu = false
-                                    try {
-                                        val updateIntent = Intent(
-                                            Intent.ACTION_VIEW,
-                                            Uri.parse("https://github.com/sakhanamit/PurchyFlow/raw/main/PurchyFlow-release.apk")
-                                        )
-                                        context.startActivity(updateIntent)
-                                    } catch (e: Exception) {
-                                        Toast.makeText(
-                                            context,
-                                            "Unable to open GitHub download link",
-                                            Toast.LENGTH_SHORT
-                                        ).show()
+                                    coroutineScope.launch {
+                                        Toast.makeText(context, "Checking for updates...", Toast.LENGTH_SHORT).show()
+                                        val hasUpdate = AppUpdater.checkForUpdate(context)
+                                        if (hasUpdate) {
+                                            AppUpdater.downloadAndInstall(context)
+                                        } else {
+                                            Toast.makeText(context, "App is up to date!", Toast.LENGTH_SHORT).show()
+                                        }
                                     }
                                 }
                             )
@@ -1301,6 +1359,25 @@ fun HomeScreen(
         )
     }
 
+    // Backup & Restore Dialog (.json)
+    if (showBackupDialog) {
+        BackupRestoreDialog(
+            totalRecordsCount = activeTokens.size + dispatchedTokens.size,
+            isBusy = isBackupBusy,
+            currentLanguage = currentLanguage,
+            onDismiss = { viewModel.setBackupDialogVisible(false) },
+            onSaveBackup = {
+                backupSaveLauncher.launch(BackupManager.defaultBackupFileName())
+            },
+            onShareBackup = {
+                viewModel.shareBackup(context)
+            },
+            onRestoreBackup = {
+                backupRestoreLauncher.launch(arrayOf("application/json", "text/plain", "*/*"))
+            }
+        )
+    }
+
     // 3 Dedicated Windows + Action Chooser (Targeted to Active Tab)
     if (showActionChooserDialog) {
         AddActionChooserDialog(
@@ -1390,6 +1467,8 @@ fun HomeScreen(
         ) {
             com.sugarcane.purchyflow.ui.screens.WelcomeScreen(
                 isPermissionGranted = isPermissionGranted,
+                hasSmsPermission = hasSmsPermission,
+                hasNotificationAccess = isNotificationListenerEnabled,
                 onRequestPermission = onRequestSmsPermission,
                 onContinueToHome = { showWelcomeDialog = false },
                 onDismiss = { showWelcomeDialog = false }

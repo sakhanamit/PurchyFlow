@@ -113,7 +113,8 @@ class PurchyRepository(private val dao: PurchyDao) {
 
         // Reverse Correlation: Check if a standalone weighment receipt was already recorded
         // for this grower and date, waiting for the Cane Token SMS to arrive.
-        val standaloneReceipts = dao.getStandaloneDispatchedReceipts()
+        // Never correlate or delete Local Jaggery / Charkhi (JAG-*) receipts.
+        val standaloneReceipts = dao.getStandaloneDispatchedReceipts().filterNot { isLocalJaggeryRecord(it) }
         if (standaloneReceipts.isNotEmpty()) {
             val reverseCorrelation = com.sugarcane.purchyflow.data.correlation.CorrelationEngine.findMatchingStandaloneReceipt(
                 token = parsed,
@@ -343,6 +344,12 @@ class PurchyRepository(private val dao: PurchyDao) {
         dao.findDuplicateByNumbers(cleanP, cleanR)
     }
 
+    private fun isLocalJaggeryRecord(token: PurchyToken): Boolean {
+        return token.purchyNo.startsWith("JAG-", ignoreCase = true) ||
+            token.centre.equals("JAGGERY", ignoreCase = true) ||
+            token.society.equals("LOCAL JAGGERY", ignoreCase = true)
+    }
+
     /**
      * Runs a retroactive correlation pass over all unmatched active tokens and standalone weighment receipts.
      * Transitions newly matched records to DISPATCHED.
@@ -350,7 +357,7 @@ class PurchyRepository(private val dao: PurchyDao) {
      */
     suspend fun correlateAllUnmatched(): Int = withContext(Dispatchers.IO) {
         val unmatchedTokens = dao.getAllUnmatchedTokens()
-        val standaloneReceipts = dao.getStandaloneDispatchedReceipts()
+        val standaloneReceipts = dao.getStandaloneDispatchedReceipts().filterNot { isLocalJaggeryRecord(it) }
         if (unmatchedTokens.isEmpty() || standaloneReceipts.isEmpty()) return@withContext 0
 
         var correlatedCount = 0
@@ -481,6 +488,40 @@ class PurchyRepository(private val dao: PurchyDao) {
 
     suspend fun getAllTokensForExport(): List<PurchyToken> = withContext(Dispatchers.IO) {
         dao.getAllTokensForExport()
+    }
+
+    data class RestoreSummary(
+        val totalInFile: Int,
+        val insertedCount: Int,
+        val updatedCount: Int
+    )
+
+    suspend fun getAllTokensForBackup(): List<PurchyToken> = withContext(Dispatchers.IO) {
+        dao.getAllTokensForExport()
+    }
+
+    /**
+     * Restores records from a JSON backup by upserting each token on its primary key (purchyNo).
+     * Never deletes existing records that are absent from the backup.
+     */
+    suspend fun restoreFromBackup(tokens: List<PurchyToken>): RestoreSummary = withContext(Dispatchers.IO) {
+        var inserted = 0
+        var updated = 0
+        for (token in tokens) {
+            val existing = dao.getByPurchyNo(token.purchyNo)
+            dao.upsertToken(token)
+            if (existing == null) {
+                inserted++
+            } else {
+                updated++
+            }
+        }
+        Log.i(TAG, "Backup restore complete: total=${tokens.size}, inserted=$inserted, updated=$updated")
+        RestoreSummary(
+            totalInFile = tokens.size,
+            insertedCount = inserted,
+            updatedCount = updated
+        )
     }
 
     /**

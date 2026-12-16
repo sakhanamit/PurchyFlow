@@ -310,6 +310,8 @@ fun TokenCard(
                                 Row(
                                     verticalAlignment = Alignment.CenterVertically,
                                     modifier = Modifier
+                                        .weight(1f)
+                                        .padding(end = 8.dp)
                                         .clip(RoundedCornerShape(6.dp))
                                         .clickable {
                                             val cm = context.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
@@ -324,7 +326,8 @@ fun TokenCard(
                                         color = DispatchedTeal,
                                         maxLines = 1,
                                         softWrap = false,
-                                        overflow = TextOverflow.Ellipsis
+                                        overflow = TextOverflow.Ellipsis,
+                                        modifier = Modifier.weight(1f, fill = false)
                                     )
                                     Spacer(modifier = Modifier.width(4.dp))
                                     Icon(

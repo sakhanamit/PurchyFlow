@@ -174,7 +174,14 @@ interface PurchyDao {
      * Retrieves standalone dispatched weighment records that do not have associated cane token details
      * (e.g. no raw token message, or purchyNo matches mill receipt number).
      */
-    @Query("SELECT * FROM purchy_tokens WHERE status = 'DISPATCHED' AND (rawTokenMessage IS NULL OR rawTokenMessage = '' OR purchyNo = weightReceiptNo OR purchyNo LIKE 'TAUL-%' OR purchyNo LIKE 'REC-%')")
+    @Query("""
+        SELECT * FROM purchy_tokens 
+        WHERE status = 'DISPATCHED' 
+          AND purchyNo NOT LIKE 'JAG-%'
+          AND centre != 'JAGGERY'
+          AND society != 'LOCAL JAGGERY'
+          AND (rawTokenMessage IS NULL OR rawTokenMessage = '' OR purchyNo = weightReceiptNo OR purchyNo LIKE 'TAUL-%' OR purchyNo LIKE 'REC-%')
+    """)
     suspend fun getStandaloneDispatchedReceipts(): List<PurchyToken>
 
     /**
@@ -194,8 +201,11 @@ interface PurchyDao {
     @Insert(onConflict = OnConflictStrategy.IGNORE)
     suspend fun insertToken(token: PurchyToken): Long
 
+    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    suspend fun upsertToken(token: PurchyToken): Long
+
     @Update
-    suspend fun updateToken(token: PurchyToken)
+    suspend fun updateToken(token: PurchyToken): Int
 
     /**
      * Correlates and transitions an Active Token to Dispatched Receipts with actual netted weighment details.
@@ -288,6 +298,10 @@ interface PurchyDao {
         DELETE FROM purchy_tokens 
         WHERE (issueDateEpochMs < :seasonStart OR issueDateEpochMs > :seasonEnd)
           AND (dispatchDateEpochMs IS NULL OR dispatchDateEpochMs < :seasonStart OR dispatchDateEpochMs > :seasonEnd)
+          AND purchyNo NOT LIKE 'JAG-%'
+          AND centre != 'JAGGERY'
+          AND (rawTokenMessage IS NULL OR rawTokenMessage NOT LIKE 'Manual Entry:%')
+          AND (rawReceiptMessage IS NULL OR rawReceiptMessage NOT LIKE 'Manual Entry:%')
     """)
     suspend fun deleteOutsideSeason(seasonStart: Long, seasonEnd: Long): Int
 

@@ -40,6 +40,10 @@ import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
+import androidx.compose.material3.DatePicker
+import androidx.compose.material3.DatePickerDialog
+import androidx.compose.material3.rememberDatePickerState
+import androidx.compose.material3.SelectableDates
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -53,6 +57,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.sugarcane.purchyflow.data.model.PurchyToken
@@ -100,6 +105,7 @@ fun ManualAddDialog(
     // Record type: 0 = Weighment (Dispatched), 1 = Active Cane Token
     // Defaults automatically based on user's active home tab
     var recordType by remember { mutableStateOf(if (targetTab == 1) 0 else 1) }
+    var showDatePicker by remember { mutableStateOf(false) }
 
     BasicAlertDialog(
         onDismissRequest = onDismiss
@@ -180,8 +186,7 @@ fun ManualAddDialog(
                         .fillMaxWidth()
                         .clip(RoundedCornerShape(12.dp))
                         .background(Color(0xFFF1F5F9))
-                        .padding(4.dp),
-                    horizontalArrangement = Arrangement.spacedBy(4.dp)
+                        .padding(4.dp)
                 ) {
                     // Option 0: Mill Weighment Receipt (Dispatched)
                     Box(
@@ -198,7 +203,9 @@ fun ManualAddDialog(
                             fontSize = 11.5.sp,
                             fontWeight = if (recordType == 0) FontWeight.Bold else FontWeight.Medium,
                             color = if (recordType == 0) DispatchedTeal else Color(0xFF64748B),
-                            maxLines = 1
+                            maxLines = 1,
+                            softWrap = false,
+                            overflow = TextOverflow.Ellipsis
                         )
                     }
 
@@ -213,11 +220,13 @@ fun ManualAddDialog(
                         contentAlignment = Alignment.Center
                     ) {
                         Text(
-                            text = "Local Jaggery",
+                            text = "Local",
                             fontSize = 11.5.sp,
                             fontWeight = if (recordType == 2) FontWeight.Bold else FontWeight.Medium,
                             color = if (recordType == 2) Color(0xFFB45309) else Color(0xFF64748B),
-                            maxLines = 1
+                            maxLines = 1,
+                            softWrap = false,
+                            overflow = TextOverflow.Ellipsis
                         )
                     }
 
@@ -267,7 +276,9 @@ fun ManualAddDialog(
                     label = { Text("Date (DD-MM-YYYY) *", fontSize = 13.sp) },
                     placeholder = { Text("e.g. 18-11-2026", fontSize = 12.5.sp, color = Color.LightGray) },
                     leadingIcon = {
-                        Icon(Icons.Default.CalendarToday, contentDescription = null, tint = ModernTonalEmerald, modifier = Modifier.size(19.dp))
+                        IconButton(onClick = { showDatePicker = true }) {
+                            Icon(Icons.Default.CalendarToday, contentDescription = "Select Date", tint = ModernTonalEmerald, modifier = Modifier.size(19.dp))
+                        }
                     },
                     trailingIcon = {
                         TextButton(
@@ -435,6 +446,32 @@ fun ManualAddDialog(
                     }
                 }
             }
+        }
+    }
+    
+    if (showDatePicker) {
+        val datePickerState = rememberDatePickerState(
+            initialSelectedDateMillis = System.currentTimeMillis()
+        )
+        DatePickerDialog(
+            onDismissRequest = { showDatePicker = false },
+            confirmButton = {
+                TextButton(onClick = {
+                    datePickerState.selectedDateMillis?.let { millis ->
+                        dateStr = SimpleDateFormat("dd-MM-yyyy", Locale.ENGLISH).format(Date(millis))
+                    }
+                    showDatePicker = false
+                }) {
+                    Text("OK")
+                }
+            },
+            dismissButton = {
+                TextButton(onClick = { showDatePicker = false }) {
+                    Text("Cancel")
+                }
+            }
+        ) {
+            DatePicker(state = datePickerState)
         }
     }
 }

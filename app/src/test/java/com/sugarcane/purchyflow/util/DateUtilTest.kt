@@ -19,8 +19,8 @@ class DateUtilTest {
         val season = DateUtil.getCurrentCaneSeason(cal.timeInMillis)
 
         assertEquals("2026-27", season.seasonName)
-        assertEquals("01/11/2026", season.startDateStr)
-        assertEquals("30/04/2027", season.endDateStr)
+        assertEquals("01/10/2026", season.startDateStr)
+        assertEquals("31/05/2027", season.endDateStr)
     }
 
     @Test
@@ -31,8 +31,8 @@ class DateUtilTest {
         val season = DateUtil.getCurrentCaneSeason(cal.timeInMillis)
 
         assertEquals("2026-27", season.seasonName)
-        assertEquals("01/11/2026", season.startDateStr)
-        assertEquals("30/04/2027", season.endDateStr)
+        assertEquals("01/10/2026", season.startDateStr)
+        assertEquals("31/05/2027", season.endDateStr)
     }
 
     @Test
@@ -57,15 +57,20 @@ class DateUtilTest {
             set(2026, Calendar.NOVEMBER, 19, 12, 0, 0)
         }.timeInMillis
 
+        val currentSeasonOct = Calendar.getInstance().apply {
+            set(2026, Calendar.OCTOBER, 28, 10, 0, 0)
+        }.timeInMillis
+        assertTrue("Oct 28, 2026 must be accepted (1 month before)", DateUtil.isWithinCurrentCaneSeason(currentSeasonOct, activeReferenceTime))
+
         val currentSeasonNov = Calendar.getInstance().apply {
             set(2026, Calendar.NOVEMBER, 18, 10, 0, 0)
         }.timeInMillis
         assertTrue("Nov 18, 2026 must be accepted", DateUtil.isWithinCurrentCaneSeason(currentSeasonNov, activeReferenceTime))
 
-        val currentSeasonApr = Calendar.getInstance().apply {
-            set(2027, Calendar.APRIL, 20, 10, 0, 0)
+        val currentSeasonMay = Calendar.getInstance().apply {
+            set(2027, Calendar.MAY, 20, 10, 0, 0)
         }.timeInMillis
-        assertTrue("Apr 20, 2027 must be accepted", DateUtil.isWithinCurrentCaneSeason(currentSeasonApr, activeReferenceTime))
+        assertTrue("May 20, 2027 must be accepted (1 month after)", DateUtil.isWithinCurrentCaneSeason(currentSeasonMay, activeReferenceTime))
     }
 
     @Test

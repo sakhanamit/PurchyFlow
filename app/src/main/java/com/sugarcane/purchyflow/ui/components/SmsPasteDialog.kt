@@ -52,7 +52,9 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.sugarcane.purchyflow.data.model.PurchyToken
 import com.sugarcane.purchyflow.data.model.TokenStatus
+import com.sugarcane.purchyflow.parser.CaneMessageType
 import com.sugarcane.purchyflow.parser.ScannedReceiptData
+import com.sugarcane.purchyflow.parser.SmsPatternLearner
 import com.sugarcane.purchyflow.parser.TokenMessageParser
 import com.sugarcane.purchyflow.ui.theme.TextPrimary
 import com.sugarcane.purchyflow.ui.theme.TextSecondary
@@ -83,7 +85,23 @@ fun SmsPasteDialog(
     val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
     var pastedText by remember { mutableStateOf("") }
 
-    val isTokensTarget = targetTab == 0
+    // Real-time SMS Type Identification & Extracted Preview
+    val messageType = remember(pastedText) {
+        if (pastedText.isNotBlank()) SmsPatternLearner.predictType(context, pastedText) else CaneMessageType.UNKNOWN
+    }
+    val tokenParsed = remember(pastedText) { if (pastedText.isNotBlank()) TokenMessageParser.parseTokenMessage(pastedText) else null }
+    val taulParsed = remember(pastedText) { if (pastedText.isNotBlank()) TokenMessageParser.parseWeighmentReceipt(pastedText) else null }
+
+    // Route strictly by detected SMS type; only fall back to the active tab if both type and parsers are ambiguous
+    val isTokensTarget = when (messageType) {
+        CaneMessageType.PURCHY_TOKEN -> true
+        CaneMessageType.TAUL_RECEIPT -> false
+        CaneMessageType.UNKNOWN -> when {
+            tokenParsed != null && taulParsed == null -> true
+            taulParsed != null && tokenParsed == null -> false
+            else -> targetTab == 0
+        }
+    }
     val targetSectionName = if (isTokensTarget) "TOKENS" else "DISPATCHED"
     val accentColor = if (isTokensTarget) WhatsAppGreen else WhatsAppTeal
     val bgTonal = if (isTokensTarget) Color(0xFFE8F5E9) else Color(0xFFE0F2F1)
@@ -241,10 +259,6 @@ fun SmsPasteDialog(
             }
 
             // Real-time SMS Type Identification & Extracted Preview
-            val messageType = remember(pastedText) { TokenMessageParser.identifyMessageType(pastedText) }
-            val tokenParsed = remember(pastedText) { if (pastedText.isNotBlank()) TokenMessageParser.parseTokenMessage(pastedText) else null }
-            val taulParsed = remember(pastedText) { if (pastedText.isNotBlank()) TokenMessageParser.parseWeighmentReceipt(pastedText) else null }
-
             if (pastedText.isNotBlank()) {
                 val (badgeBg, badgeBorder, badgeText, badgeColor) = when (messageType) {
                     com.sugarcane.purchyflow.parser.CaneMessageType.PURCHY_TOKEN -> 
@@ -359,6 +373,7 @@ fun SmsPasteDialog(
                                     status = TokenStatus.ACTIVE,
                                     rawTokenMessage = raw
                                 )
+                                SmsPatternLearner.learn(context, raw, CaneMessageType.PURCHY_TOKEN)
                                 viewModel.saveManualToken(newToken, context)
                                 onDismiss()
                             } else if (taulMsg != null) {
@@ -382,6 +397,7 @@ fun SmsPasteDialog(
                                     status = TokenStatus.ACTIVE,
                                     rawTokenMessage = raw
                                 )
+                                SmsPatternLearner.learn(context, raw, CaneMessageType.PURCHY_TOKEN)
                                 viewModel.saveManualToken(newToken, context)
                                 onDismiss()
                             } else {
@@ -406,6 +422,7 @@ fun SmsPasteDialog(
                                     millOrSociety = taulMsg.societyOrMill ?: "Mill Weighment",
                                     rawOcrText = raw
                                 )
+                                SmsPatternLearner.learn(context, raw, CaneMessageType.TAUL_RECEIPT)
                                 viewModel.saveScannedReceipt(scanned, context)
                                 onDismiss()
                             } else if (tokenMsg != null) {
@@ -421,6 +438,7 @@ fun SmsPasteDialog(
                                     millOrSociety = tokenMsg.society,
                                     rawOcrText = raw
                                 )
+                                SmsPatternLearner.learn(context, raw, CaneMessageType.TAUL_RECEIPT)
                                 viewModel.saveScannedReceipt(scanned, context)
                                 onDismiss()
                             } else {

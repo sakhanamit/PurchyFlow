@@ -58,6 +58,30 @@ object TokenMessageParser {
     private val NLP_REC_LONG_NUM_PATTERN = Pattern.compile("\\b([0-9]{6,14})\\b")
     private val NLP_REC_MILL_PATTERN = Pattern.compile("\\b(TRIVENI|DEOBAND|DHAMPUR|BAJAJ|SIMBHAOLI|UTTAM)\\b", Pattern.CASE_INSENSITIVE)
 
+    // Pre-compiled classifier regexes for identifyMessageType (zero per-call compilation overhead)
+    private val CLF_UGC_REGEX = Regex("\\bUGC\\s*:?", RegexOption.IGNORE_CASE)
+    private val CLF_FC_REGEX = Regex("\\bFC\\s*:", RegexOption.IGNORE_CASE)
+    private val CLF_WDATE_REGEX = Regex("\\bW[\\s.]*DATE\\b", RegexOption.IGNORE_CASE)
+    private val CLF_TYPE_REGEX = Regex("\\bTYPE\\s*:", RegexOption.IGNORE_CASE)
+    private val CLF_SOC_REGEX = Regex("\\bSOC\\s*:", RegexOption.IGNORE_CASE)
+    private val CLF_CNT_REGEX = Regex("\\bCNT\\s*:", RegexOption.IGNORE_CASE)
+    private val CLF_TOKEN_STRUCT_REGEX = Regex("^.+?\\s+Code\\s*:\\s*[0-9]+/[0-9]+", RegexOption.IGNORE_CASE)
+    private val CLF_PURCHY_NUM_REGEX = Regex("\\bPURCHY\\s*:\\s*[0-9]+", RegexOption.IGNORE_CASE)
+    private val CLF_WT_QL_REGEX = Regex("\\bWT\\s*:\\s*[0-9.]+\\s*QL\\b", RegexOption.IGNORE_CASE)
+    private val CLF_TOKEN_WORD_REGEX = Regex("\\bTOKEN\\s*[:#0-9]", RegexOption.IGNORE_CASE)
+    private val CLF_TAUL_WORD_REGEX = Regex("\\bTAUL\\b", RegexOption.IGNORE_CASE)
+    private val CLF_MILL_PURCHY_REGEX = Regex("\\bMILL\\s+PURCHY\\b", RegexOption.IGNORE_CASE)
+    private val CLF_WEIGH_KEYWORDS_REGEX = Regex("\\b(WEIGHMENT|WEIGHBRIDGE|SLIP\\s*NO|TICKET\\s*NO|RECEIPT\\s*NO)\\b", RegexOption.IGNORE_CASE)
+    private val CLF_GROSS_REGEX = Regex("\\bGROSS\\b", RegexOption.IGNORE_CASE)
+    private val CLF_TARE_REGEX = Regex("\\bTARE\\b", RegexOption.IGNORE_CASE)
+    private val CLF_KHALI_REGEX = Regex("\\bKHALI\\b", RegexOption.IGNORE_CASE)
+    private val CLF_BHARI_REGEX = Regex("\\bBHARI\\b", RegexOption.IGNORE_CASE)
+    private val CLF_NET_WT_REGEX = Regex("\\bNET(?:\\s*WT|\\s*WEIGHT)?\\s*:", RegexOption.IGNORE_CASE)
+    private val CLF_DINAAK_REGEX = Regex("\\bDINAAK\\b", RegexOption.IGNORE_CASE)
+    private val CLF_TAUL_STRUCT_REGEX = Regex("^[0-9]{2,6}/[0-9]{1,5}\\s+.+?\\s+(?:TAUL|DINAAK|MILL)", RegexOption.IGNORE_CASE)
+    private val CLF_QTL_WT_REGEX = Regex("\\b(?:WT|NET)\\s+[0-9.]+\\s*QTL\\b", RegexOption.IGNORE_CASE)
+    private val CLF_RCPT_COLON_REGEX = Regex("\\b(?:RECEIPT|TICKET|RCPT)\\s*:", RegexOption.IGNORE_CASE)
+
     private fun capInput(raw: String): String {
         val trimmed = raw.trim()
         return if (trimmed.length > MAX_INPUT_LENGTH) trimmed.substring(0, MAX_INPUT_LENGTH) else trimmed
@@ -73,48 +97,7 @@ object TokenMessageParser {
     fun identifyMessageType(rawMessage: String?): CaneMessageType {
         if (rawMessage.isNullOrBlank()) return CaneMessageType.UNKNOWN
         val text = capInput(rawMessage)
-        val upper = text.uppercase()
-
-        // 1. Definite Token markers from Cane Department
-        val hasTokenSignals = upper.contains("CANEDEPTT") ||
-                upper.contains("UGC:") ||
-                upper.contains("UGC") ||
-                upper.contains("FC:") ||
-                upper.contains("W DATE") ||
-                upper.contains("W.DATE") ||
-                upper.contains("TYPE:E-") ||
-                upper.contains("TYPE:P-") ||
-                (upper.contains("PURCHY") && upper.contains("CODE"))
-
-        // 2. Definite Weighment / Taul markers from Sugar Mill
-        val hasTaulSignals = upper.contains("TAUL") ||
-                upper.contains("MILL PURCHY") ||
-                upper.contains("DINAAK") ||
-                upper.contains("WEIGHMENT") ||
-                upper.contains("GROSS") ||
-                upper.contains("TARE") ||
-                upper.contains("KHALI") ||
-                upper.contains("BHARI") ||
-                (upper.contains("WT") && upper.contains("QTL") && !upper.contains("CANEDEPTT"))
-
-        val isTaulStructure = Regex("^[0-9]{2,6}/[0-9]{1,5}\\s+.+?\\s+(?:TAUL|DINAAK|MILL)", RegexOption.IGNORE_CASE).containsMatchIn(text)
-        val isTokenStructure = Regex("^.+?\\s+Code\\s*:\\s*[0-9]+/[0-9]+", RegexOption.IGNORE_CASE).containsMatchIn(text)
-
-        if (hasTokenSignals && !hasTaulSignals) {
-            return CaneMessageType.PURCHY_TOKEN
-        }
-
-        if (hasTaulSignals && !hasTokenSignals) {
-            return CaneMessageType.TAUL_RECEIPT
-        }
-
-        if (isTaulStructure || upper.contains("TAUL") || upper.contains("MILL PURCHY") || upper.contains("WEIGHMENT") || (upper.contains("GROSS") && upper.contains("TARE"))) {
-            return CaneMessageType.TAUL_RECEIPT
-        }
-
-        if (isTokenStructure || upper.contains("CANEDEPTT") || upper.contains("UGC:") || upper.contains("FC:")) {
-            return CaneMessageType.PURCHY_TOKEN
-        }
+        val upper = text.uppercase(Locale.ENGLISH)
 
         // Check for non-cane URL tokens (e.g., pay?token=..., auth_token) or e-commerce tracking
         if ((upper.contains("HTTP://") || upper.contains("HTTPS://")) &&
@@ -123,16 +106,73 @@ object TokenMessageParser {
             return CaneMessageType.UNKNOWN
         }
 
-        if (upper.contains("PURCHY") || 
-            upper.contains("PARCHI") || 
-            upper.contains("पर्ची") || 
-            upper.contains("CANE TOKEN") || 
-            Regex("\\bTOKEN\\s*[:#0-9]", RegexOption.IGNORE_CASE).containsMatchIn(text)
+        // Weighted scoring classifier so mixed keywords (e.g., "MILL" in a token's society name,
+        // or "CANEDEPTT" / "Purchy:" in a weighment receipt) never misroute the SMS.
+        var tokenScore = 0
+        var taulScore = 0
+
+        // --- Cane Token signals (fast substring pre-checks before regexes) ---
+        if (upper.contains("CANEDEPTT")) tokenScore += 50
+        if (upper.contains("UGC") && CLF_UGC_REGEX.containsMatchIn(text)) tokenScore += 30
+        if (upper.contains("FC:") && CLF_FC_REGEX.containsMatchIn(text)) tokenScore += 30
+        if (upper.contains("DATE") && CLF_WDATE_REGEX.containsMatchIn(text)) tokenScore += 25
+        if (upper.contains("TYPE:") && CLF_TYPE_REGEX.containsMatchIn(text)) tokenScore += 20
+        if (upper.contains("SOC:") && CLF_SOC_REGEX.containsMatchIn(text)) tokenScore += 20
+        if (upper.contains("CNT:") && CLF_CNT_REGEX.containsMatchIn(text)) tokenScore += 20
+        if (upper.contains("CODE") && CLF_TOKEN_STRUCT_REGEX.containsMatchIn(text)) tokenScore += 25
+        if (upper.contains("PURCHY") && CLF_PURCHY_NUM_REGEX.containsMatchIn(text) && !upper.contains("MILL PURCHY")) {
+            tokenScore += 20
+        }
+        if (upper.contains("WT") && upper.contains("QL") && CLF_WT_QL_REGEX.containsMatchIn(text)) tokenScore += 15
+        if (upper.contains("PURCHY") ||
+            upper.contains("PARCHI") ||
+            upper.contains("पर्ची") ||
+            upper.contains("CANE TOKEN") ||
+            (upper.contains("TOKEN") && CLF_TOKEN_WORD_REGEX.containsMatchIn(text))
         ) {
-            return CaneMessageType.PURCHY_TOKEN
+            tokenScore += 15
         }
 
-        return CaneMessageType.UNKNOWN
+        // --- Sugar Mill Weighment / Taul Receipt signals ---
+        if (upper.contains("TAUL") && CLF_TAUL_WORD_REGEX.containsMatchIn(text)) taulScore += 45
+        if (upper.contains("MILL") && CLF_MILL_PURCHY_REGEX.containsMatchIn(text)) taulScore += 45
+        if ((upper.contains("WEIGH") || upper.contains("SLIP") || upper.contains("TICKET") || upper.contains("RECEIPT")) &&
+            CLF_WEIGH_KEYWORDS_REGEX.containsMatchIn(text)
+        ) {
+            taulScore += 35
+        }
+        if (upper.contains("GROSS") && CLF_GROSS_REGEX.containsMatchIn(text)) taulScore += 25
+        if (upper.contains("TARE") && CLF_TARE_REGEX.containsMatchIn(text)) taulScore += 25
+        if (upper.contains("KHALI") && CLF_KHALI_REGEX.containsMatchIn(text)) taulScore += 25
+        if (upper.contains("BHARI") && CLF_BHARI_REGEX.containsMatchIn(text)) taulScore += 25
+        if (upper.contains("NET") && CLF_NET_WT_REGEX.containsMatchIn(text)) taulScore += 30
+        if (upper.contains("DINAAK") && CLF_DINAAK_REGEX.containsMatchIn(text)) taulScore += 25
+        if ((upper.contains("TAUL") || upper.contains("DINAAK") || upper.contains("MILL")) &&
+            CLF_TAUL_STRUCT_REGEX.containsMatchIn(text)
+        ) {
+            taulScore += 35
+        }
+        if (upper.contains("QTL") && CLF_QTL_WT_REGEX.containsMatchIn(text)) taulScore += 20
+        if ((upper.contains("RECEIPT") || upper.contains("TICKET") || upper.contains("RCPT")) &&
+            CLF_RCPT_COLON_REGEX.containsMatchIn(text)
+        ) {
+            taulScore += 20
+        }
+
+        return when {
+            taulScore > tokenScore && taulScore >= 20 -> CaneMessageType.TAUL_RECEIPT
+            tokenScore > taulScore && tokenScore >= 15 -> CaneMessageType.PURCHY_TOKEN
+            taulScore == tokenScore && taulScore >= 20 -> {
+                if (upper.contains("TAUL") || upper.contains("MILL PURCHY") || upper.contains("WEIGHMENT") ||
+                    (upper.contains("GROSS") && upper.contains("TARE"))
+                ) {
+                    CaneMessageType.TAUL_RECEIPT
+                } else {
+                    CaneMessageType.PURCHY_TOKEN
+                }
+            }
+            else -> CaneMessageType.UNKNOWN
+        }
     }
 
     /**

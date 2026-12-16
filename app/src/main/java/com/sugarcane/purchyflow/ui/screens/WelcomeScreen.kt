@@ -1,6 +1,7 @@
 package com.sugarcane.purchyflow.ui.screens
 
 import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.animateColorAsState
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
@@ -44,6 +45,8 @@ import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -82,11 +85,21 @@ import com.sugarcane.purchyflow.ui.theme.UrgencyGreen
 @Composable
 fun WelcomeScreen(
     isPermissionGranted: Boolean,
+    hasSmsPermission: Boolean = isPermissionGranted,
+    hasNotificationAccess: Boolean = isPermissionGranted,
     onRequestPermission: () -> Unit,
     onContinueToHome: () -> Unit,
     onDismiss: (() -> Unit)? = null
 ) {
     val scrollState = rememberScrollState()
+
+    // Automatically switch to the next screen (Home Dashboard) once all permissions are granted during onboarding
+    LaunchedEffect(isPermissionGranted) {
+        if (isPermissionGranted && onDismiss == null) {
+            kotlinx.coroutines.delay(700L)
+            onContinueToHome()
+        }
+    }
 
     Box(
         modifier = Modifier
@@ -157,15 +170,15 @@ fun WelcomeScreen(
 
             Spacer(modifier = Modifier.height(18.dp))
 
-            // New Minimalist Sugarcane Flow Logo Emblem
+            // New Minimalist Sugarcane Flow Logo Emblem (Midnight Navy & Gold for crisp contrast)
             Image(
                 painter = painterResource(id = R.drawable.ic_purchyflow_logo),
                 contentDescription = "PurchyFlow Brand Logo",
                 modifier = Modifier
                     .size(92.dp)
-                    .shadow(14.dp, RoundedCornerShape(24.dp), spotColor = Color(0x4403422E))
+                    .shadow(16.dp, RoundedCornerShape(24.dp), spotColor = Color(0x550F172A))
                     .clip(RoundedCornerShape(24.dp))
-                    .border(1.5.dp, Color(0x3310B981), RoundedCornerShape(24.dp))
+                    .border(2.dp, Color(0x88F59E0B), RoundedCornerShape(24.dp))
             )
 
             Spacer(modifier = Modifier.height(16.dp))
@@ -356,15 +369,23 @@ fun WelcomeScreen(
             // ==========================================
             // 3. Permission & Privacy Assurance Section
             // ==========================================
+            val permCardBg by animateColorAsState(
+                targetValue = if (isPermissionGranted) Color(0xFFECFDF5) else Color.White,
+                label = "permCardBg"
+            )
+            val permCardBorder by animateColorAsState(
+                targetValue = if (isPermissionGranted) Color(0xFF10B981) else Color(0xFFE2E8F0),
+                label = "permCardBorder"
+            )
+            val permIconBg by animateColorAsState(
+                targetValue = if (isPermissionGranted) Color(0xFFDCFCE7) else Color(0xFFFEF3C7),
+                label = "permIconBg"
+            )
+
             Card(
                 shape = RoundedCornerShape(20.dp),
-                colors = CardDefaults.cardColors(
-                    containerColor = if (isPermissionGranted) Color(0xFFF0FDF4) else Color.White
-                ),
-                border = BorderStroke(
-                    1.2.dp,
-                    if (isPermissionGranted) Color(0xFF86EFAC) else Color(0xFFE2E8F0)
-                ),
+                colors = CardDefaults.cardColors(containerColor = permCardBg),
+                border = BorderStroke(1.5.dp, permCardBorder),
                 modifier = Modifier.fillMaxWidth()
             ) {
                 Column(
@@ -375,35 +396,50 @@ fun WelcomeScreen(
                             modifier = Modifier
                                 .size(38.dp)
                                 .clip(CircleShape)
-                                .background(
-                                    if (isPermissionGranted) Color(0xFFDCFCE7) else Color(0xFFFEF9C3)
-                                ),
+                                .background(permIconBg),
                             contentAlignment = Alignment.Center
                         ) {
                             Icon(
                                 imageVector = if (isPermissionGranted) Icons.Default.CheckCircle else Icons.Default.Lock,
                                 contentDescription = null,
-                                tint = if (isPermissionGranted) UrgencyGreen else Color(0xFFCA8A04),
+                                tint = if (isPermissionGranted) Color(0xFF15803D) else Color(0xFFB45309),
                                 modifier = Modifier.size(20.dp)
                             )
                         }
 
                         Spacer(modifier = Modifier.width(12.dp))
 
-                        Column {
+                        Column(modifier = Modifier.weight(1f)) {
                             Text(
-                                text = if (isPermissionGranted) "SMS Permission Active" else "SMS Access Required",
+                                text = if (isPermissionGranted) "All Permissions Granted" else "Permissions Required",
                                 fontSize = 15.sp,
                                 fontWeight = FontWeight.Bold,
-                                color = TextPrimary
+                                color = if (isPermissionGranted) Color(0xFF14532D) else TextPrimary
                             )
                             Text(
-                                text = if (isPermissionGranted) "PurchyFlow is listening for mill slips" else "Used strictly on-device to read cane tokens",
+                                text = if (isPermissionGranted) "Switching to PurchyFlow Dashboard..." else "Used strictly on-device to read cane tokens",
                                 fontSize = 12.sp,
-                                color = TextSecondary
+                                color = if (isPermissionGranted) Color(0xFF15803D) else TextSecondary
                             )
                         }
                     }
+
+                    Spacer(modifier = Modifier.height(14.dp))
+
+                    // Individual Permission Status Rows (color changes immediately when granted)
+                    PermissionStatusRow(
+                        title = "SMS Inbox Access",
+                        subtitle = "Scan season CANEDEPTT & Mill Taul SMS",
+                        isGranted = hasSmsPermission
+                    )
+
+                    Spacer(modifier = Modifier.height(8.dp))
+
+                    PermissionStatusRow(
+                        title = "Notification Auto-Sync",
+                        subtitle = "Instant background capture on arrival",
+                        isGranted = hasNotificationAccess
+                    )
 
                     Spacer(modifier = Modifier.height(12.dp))
 
@@ -423,7 +459,7 @@ fun WelcomeScreen(
                             modifier = Modifier.fillMaxWidth()
                         ) {
                             Text(
-                                text = "Grant SMS Permission Now",
+                                text = if (!hasSmsPermission) "Grant SMS Permission Now" else "Enable Notification Auto-Sync",
                                 fontSize = 13.5.sp,
                                 fontWeight = FontWeight.Bold,
                                 color = ModernTonalEmerald
@@ -455,6 +491,66 @@ fun WelcomeScreen(
             }
 
             Spacer(modifier = Modifier.height(20.dp))
+        }
+    }
+}
+
+@Composable
+private fun PermissionStatusRow(
+    title: String,
+    subtitle: String,
+    isGranted: Boolean
+) {
+    val rowBg by animateColorAsState(
+        targetValue = if (isGranted) Color(0xFFDCFCE7) else Color(0xFFF8FAFC),
+        label = "permRowBg"
+    )
+    val rowBorder by animateColorAsState(
+        targetValue = if (isGranted) Color(0xFF4ADE80) else Color(0xFFE2E8F0),
+        label = "permRowBorder"
+    )
+
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .clip(RoundedCornerShape(12.dp))
+            .background(rowBg)
+            .border(1.dp, rowBorder, RoundedCornerShape(12.dp))
+            .padding(horizontal = 12.dp, vertical = 10.dp),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        Icon(
+            imageVector = if (isGranted) Icons.Default.CheckCircle else Icons.Default.Lock,
+            contentDescription = null,
+            tint = if (isGranted) Color(0xFF15803D) else Color(0xFFB45309),
+            modifier = Modifier.size(18.dp)
+        )
+        Spacer(modifier = Modifier.width(10.dp))
+        Column(modifier = Modifier.weight(1f)) {
+            Text(
+                text = title,
+                fontSize = 13.sp,
+                fontWeight = FontWeight.Bold,
+                color = if (isGranted) Color(0xFF14532D) else TextPrimary
+            )
+            Text(
+                text = subtitle,
+                fontSize = 11.sp,
+                color = if (isGranted) Color(0xFF166534) else TextSecondary
+            )
+        }
+        Box(
+            modifier = Modifier
+                .clip(RoundedCornerShape(8.dp))
+                .background(if (isGranted) Color(0xFF16A34A) else Color(0xFFFEF3C7))
+                .padding(horizontal = 8.dp, vertical = 3.dp)
+        ) {
+            Text(
+                text = if (isGranted) "Granted" else "Pending",
+                fontSize = 10.5.sp,
+                fontWeight = FontWeight.Bold,
+                color = if (isGranted) Color.White else Color(0xFFB45309)
+            )
         }
     }
 }
