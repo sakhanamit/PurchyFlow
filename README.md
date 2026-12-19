@@ -7,9 +7,9 @@
 **Smart Sugarcane Token & Mill Dispatch Manager for Indian Farmers**  
 *आधुनिक गन्ना किसान और मिल तौल प्रबंधन ऐप*
 
-[![Download APK](https://img.shields.io/badge/Download_APK-v1.2.4-059669?style=for-the-badge&logo=android&logoColor=white)](https://github.com/sakhanamit/PurchyFlow/raw/main/PurchyFlow-release.apk)
+[![Download APK](https://img.shields.io/badge/Download_APK-v1.2.5-059669?style=for-the-badge&logo=android&logoColor=white)](https://github.com/sakhanamit/PurchyFlow/raw/main/PurchyFlow-release.apk)
 [![Website](https://img.shields.io/badge/Website-sakhanamit.github.io-064E3B?style=for-the-badge&logo=githubpages&logoColor=white)](https://sakhanamit.github.io/PurchyFlow/)
-[![Release Notes](https://img.shields.io/badge/Release_Notes-v1.2.4-0F172A?style=for-the-badge)](RELEASE_NOTES.md)
+[![Release Notes](https://img.shields.io/badge/Release_Notes-v1.2.5-0F172A?style=for-the-badge)](RELEASE_NOTES.md)
 [![Android](https://img.shields.io/badge/Android-8.0%2B-3DDC84?style=for-the-badge&logo=android&logoColor=white)](#-download--install)
 
 </div>
@@ -18,8 +18,8 @@
 
 ## 📥 Download & Install
 
-- **One-Click Latest APK Download:** [**Download PurchyFlow v1.2.4 APK**](https://github.com/sakhanamit/PurchyFlow/raw/main/PurchyFlow-release.apk)
-- **Versioned APK:** [PurchyFlow-v1.2.4-release.apk](https://github.com/sakhanamit/PurchyFlow/raw/main/PurchyFlow-v1.2.4-release.apk)
+- **One-Click Latest APK Download:** [**Download PurchyFlow v1.2.5 APK**](https://github.com/sakhanamit/PurchyFlow/raw/main/PurchyFlow-release.apk)
+- **Versioned APK:** [PurchyFlow-v1.2.5-release.apk](https://github.com/sakhanamit/PurchyFlow/raw/main/PurchyFlow-v1.2.5-release.apk)
 - **Official Landing Page:** [https://sakhanamit.github.io/PurchyFlow/](https://sakhanamit.github.io/PurchyFlow/)
 - **Release Notes:** [RELEASE_NOTES.md](RELEASE_NOTES.md)
 - **In-App Updates:** Open **⋮ Menu → Update App (GitHub)** inside PurchyFlow for one-click APK updates anytime.
@@ -36,13 +36,12 @@
 
 ---
 
-## ✨ What's New in v1.2.4
+## ✨ What's New in v1.2.5
 
-- 💾 **Portable JSON Backup & Restore:** Save or share all tokens, dispatched receipts, and local Charkhi/Jaggery entries as `.json` and restore/merge anytime across devices or reinstalls.
-- 🧠 **Smart SMS Identification & Auto-Routing:** Pasted SMS messages automatically route to **TOKENS** or **DISPATCHED** based on detected type, with on-device pattern learning (`SmsPatternLearner`).
-- 🛡️ **Charkhi Receipt Protection & Extended Season:** Local Jaggery (`JAG-*`) and manual entries are protected from correlation/season purges, and season date acceptance now covers **Oct 1 – May 31**.
-- 🎨 **Midnight Navy & Gold Icon + Welcome UI:** Updated app icon contrast, animated green permission status rows, and automatic transition to Dashboard once permissions are granted.
-- *(Plus everything from `v1.2.3`: Local Jaggery support, auto-CAPS inputs, and protected manual entries.)*
+- ✍️ **Streamlined Manual Entry & Grower Auto-Fill:** Material 3 bottom sheet with database-backed **Grower Name & Code** quick-tap chips/suggestions, `Qtl` unit badge, and a floating inline mini-calendar popover.
+- 🔒 **Strict Least-Privilege & Offline Security:** Removed `READ_SMS`, `INTERNET`, and external storage permissions, restricted `FileProvider` to internal storage only, and enabled R8 obfuscation for parser & security classes.
+- ✅ **Accurate Notification Status & Manual-Only Learning:** Fixed permission status checks for `POST_NOTIFICATIONS` + `NotificationListenerService` and gated `SmsPatternLearner` on confirmed manual saves.
+- *(Plus everything from `v1.2.4`: Portable `.json` Backup & Restore, Smart SMS Auto-Routing, Charkhi protection, and Midnight Navy & Gold icon.)*
 
 See full changelog in [RELEASE_NOTES.md](RELEASE_NOTES.md).
 

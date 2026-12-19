@@ -21,10 +21,8 @@
 -keep class * extends androidx.room.RoomDatabase
 -dontwarn androidx.room.paging.**
 
-# 4. Domain Data Models & Parser Classes (preserve properties for serialization/reflection)
+# 4. Domain Data Models (preserve Room entities only; allow R8 to obfuscate parser & security logic)
 -keep class com.sugarcane.purchyflow.data.model.** { *; }
--keep class com.sugarcane.purchyflow.parser.** { *; }
--keep class com.sugarcane.purchyflow.security.** { *; }
 
 # 5. AndroidX Biometric & Security Vault
 -keep class androidx.biometric.** { *; }

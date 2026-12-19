@@ -373,8 +373,9 @@ fun SmsPasteDialog(
                                     status = TokenStatus.ACTIVE,
                                     rawTokenMessage = raw
                                 )
-                                SmsPatternLearner.learn(context, raw, CaneMessageType.PURCHY_TOKEN)
-                                viewModel.saveManualToken(newToken, context)
+                                viewModel.saveManualToken(newToken, context) {
+                                    SmsPatternLearner.learn(context, raw, CaneMessageType.PURCHY_TOKEN)
+                                }
                                 onDismiss()
                             } else if (taulMsg != null) {
                                 val purchyNo = (taulMsg.purchyNo ?: taulMsg.receiptNo ?: "TOKEN-${System.currentTimeMillis() % 100000}")
@@ -397,8 +398,9 @@ fun SmsPasteDialog(
                                     status = TokenStatus.ACTIVE,
                                     rawTokenMessage = raw
                                 )
-                                SmsPatternLearner.learn(context, raw, CaneMessageType.PURCHY_TOKEN)
-                                viewModel.saveManualToken(newToken, context)
+                                viewModel.saveManualToken(newToken, context) {
+                                    SmsPatternLearner.learn(context, raw, CaneMessageType.PURCHY_TOKEN)
+                                }
                                 onDismiss()
                             } else {
                                 Toast.makeText(context, "Could not extract valid Token data. Please check message format.", Toast.LENGTH_LONG).show()
@@ -422,8 +424,9 @@ fun SmsPasteDialog(
                                     millOrSociety = taulMsg.societyOrMill ?: "Mill Weighment",
                                     rawOcrText = raw
                                 )
-                                SmsPatternLearner.learn(context, raw, CaneMessageType.TAUL_RECEIPT)
-                                viewModel.saveScannedReceipt(scanned, context)
+                                viewModel.saveScannedReceipt(scanned, context) {
+                                    SmsPatternLearner.learn(context, raw, CaneMessageType.TAUL_RECEIPT)
+                                }
                                 onDismiss()
                             } else if (tokenMsg != null) {
                                 val purchyNo = tokenMsg.purchyNo.replace("#", "").trim()
@@ -438,8 +441,9 @@ fun SmsPasteDialog(
                                     millOrSociety = tokenMsg.society,
                                     rawOcrText = raw
                                 )
-                                SmsPatternLearner.learn(context, raw, CaneMessageType.TAUL_RECEIPT)
-                                viewModel.saveScannedReceipt(scanned, context)
+                                viewModel.saveScannedReceipt(scanned, context) {
+                                    SmsPatternLearner.learn(context, raw, CaneMessageType.TAUL_RECEIPT)
+                                }
                                 onDismiss()
                             } else {
                                 Toast.makeText(context, "Could not extract valid Weighment data. Please check message format.", Toast.LENGTH_LONG).show()

@@ -1,6 +1,20 @@
 # PurchyFlow Release Notes
 
-## v1.2.4 (Latest) — 2026-12-16
+## v1.2.5 (Latest) — 2026-12-19
+
+### Highlights
+- **Streamlined Manual Entry Bottom Sheet & Auto-Fill Grower Suggestions**:
+  - Redesigned `ManualAddDialog` as a Material 3 bottom sheet with a `Mill Receipt` | `Local` | `Cane Token` segmented selector and `Qtl` unit badge on Net Weight.
+  - Added database-backed **Grower Name Auto-Fill** (`PurchyDao.getDistinctGrowers()`): shows quick-tap chips for recent growers when empty and filtered suggestion rows when typing, auto-filling both Grower Name and Grower Code.
+  - Added a **floating inline mini-calendar popover** anchored directly above the Date field without vertically expanding the sheet.
+- **Offline Security Hardening & Least-Privilege Permissions**:
+  - Removed `READ_SMS`, `INTERNET`, `REQUEST_INSTALL_PACKAGES`, `WRITE_EXTERNAL_STORAGE`, `READ_EXTERNAL_STORAGE`, and `RECEIVE_BOOT_COMPLETED` from `AndroidManifest.xml`, and removed external cache paths from `file_paths.xml`.
+  - Tightened `proguard-rules.pro` so R8 obfuscates `parser` and `security` logic in release builds.
+  - Fixed `PurchyViewModel.checkPermissions()` to validate `POST_NOTIFICATIONS` + `NotificationListenerService` without requiring `READ_SMS`.
+- **Manual-Only Pattern Learning**:
+  - Gated `SmsPatternLearner.learn()` behind verified manual save callbacks (`onSaved`) so only confirmed entries train the classifier.
+
+## v1.2.4 — 2026-12-16
 
 ### Highlights
 - **Portable JSON Backup & Restore**:

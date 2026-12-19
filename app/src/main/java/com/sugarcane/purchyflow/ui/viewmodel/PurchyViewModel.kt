@@ -114,6 +114,10 @@ class PurchyViewModel(private val repository: PurchyRepository) : ViewModel() {
         repository.getAllCaneTokens(query)
     }
 
+    val knownGrowers: StateFlow<List<com.sugarcane.purchyflow.data.local.GrowerSuggestionItem>> =
+        repository.getDistinctGrowers()
+            .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList())
+
     // 1. ACTIVE TOKENS (Tab 0: TOKEN): Shows currently active, unexpired Cane Tokens sorted FIFO.
     // Expired tokens are excluded from this list (accessible in AUDIT tab for reconciliation).
     val activeTokens: StateFlow<List<PurchyToken>> = combine(rawCaneTokens, _selectedFilterChip) { list, filter ->
@@ -237,15 +241,19 @@ class PurchyViewModel(private val repository: PurchyRepository) : ViewModel() {
     }
 
     fun checkPermissions(context: Context) {
-        val hasReadSms = ContextCompat.checkSelfPermission(
-            context,
-            Manifest.permission.READ_SMS
-        ) == PackageManager.PERMISSION_GRANTED
+        val hasPostNotif = if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.TIRAMISU) {
+            ContextCompat.checkSelfPermission(
+                context,
+                Manifest.permission.POST_NOTIFICATIONS
+            ) == PackageManager.PERMISSION_GRANTED
+        } else {
+            true
+        }
         val hasNotif = TextMessageNotificationListener.isNotificationServiceEnabled(context)
 
-        _hasSmsPermission.value = hasReadSms
+        _hasSmsPermission.value = hasPostNotif
         _isNotificationListenerEnabled.value = hasNotif
-        _isPermissionGranted.value = hasReadSms && hasNotif
+        _isPermissionGranted.value = hasNotif && hasPostNotif
 
         if (!hasTriggeredInitialSync) {
             hasTriggeredInitialSync = true
@@ -427,11 +435,16 @@ class PurchyViewModel(private val repository: PurchyRepository) : ViewModel() {
         }
     }
 
-    fun saveScannedReceipt(scanned: com.sugarcane.purchyflow.parser.ScannedReceiptData, context: Context) {
+    fun saveScannedReceipt(
+        scanned: com.sugarcane.purchyflow.parser.ScannedReceiptData,
+        context: Context,
+        onSaved: (() -> Unit)? = null
+    ) {
         viewModelScope.launch {
             try {
                 val success = repository.saveScannedReceipt(scanned)
                 if (success) {
+                    onSaved?.invoke()
                     val weightText = scanned.netWeight?.let { "$it QTL" } ?: "Dispatched"
                     Toast.makeText(
                         context,
@@ -449,11 +462,16 @@ class PurchyViewModel(private val repository: PurchyRepository) : ViewModel() {
         }
     }
 
-    fun saveManualToken(token: PurchyToken, context: Context) {
+    fun saveManualToken(
+        token: PurchyToken,
+        context: Context,
+        onSaved: (() -> Unit)? = null
+    ) {
         viewModelScope.launch {
             try {
                 val success = repository.saveManualToken(token)
                 if (success) {
+                    onSaved?.invoke()
                     Toast.makeText(context, "Added Token #${token.purchyNo} for ${token.growerName}", Toast.LENGTH_SHORT).show()
                     _selectedTab.value = 0
                 } else {

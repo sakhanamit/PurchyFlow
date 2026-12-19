@@ -233,19 +233,6 @@ class MainActivity : FragmentActivity() {
                 permsToRequest.add(Manifest.permission.POST_NOTIFICATIONS)
             }
         }
-        if (ContextCompat.checkSelfPermission(this, Manifest.permission.READ_SMS) != PackageManager.PERMISSION_GRANTED) {
-            permsToRequest.add(Manifest.permission.READ_SMS)
-        }
-        if (Build.VERSION.SDK_INT <= Build.VERSION_CODES.P) {
-            if (ContextCompat.checkSelfPermission(this, Manifest.permission.WRITE_EXTERNAL_STORAGE) != PackageManager.PERMISSION_GRANTED) {
-                permsToRequest.add(Manifest.permission.WRITE_EXTERNAL_STORAGE)
-            }
-        }
-        if (Build.VERSION.SDK_INT <= Build.VERSION_CODES.S_V2) {
-            if (ContextCompat.checkSelfPermission(this, Manifest.permission.READ_EXTERNAL_STORAGE) != PackageManager.PERMISSION_GRANTED) {
-                permsToRequest.add(Manifest.permission.READ_EXTERNAL_STORAGE)
-            }
-        }
 
         if (permsToRequest.isNotEmpty()) {
             androidx.core.app.ActivityCompat.requestPermissions(

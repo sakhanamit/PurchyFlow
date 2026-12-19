@@ -428,8 +428,8 @@ fun WelcomeScreen(
 
                     // Individual Permission Status Rows (color changes immediately when granted)
                     PermissionStatusRow(
-                        title = "SMS Inbox Access",
-                        subtitle = "Scan season CANEDEPTT & Mill Taul SMS",
+                        title = "App Notifications",
+                        subtitle = "Show 2-day expiry & dispatch alerts",
                         isGranted = hasSmsPermission
                     )
 
@@ -459,7 +459,7 @@ fun WelcomeScreen(
                             modifier = Modifier.fillMaxWidth()
                         ) {
                             Text(
-                                text = if (!hasSmsPermission) "Grant SMS Permission Now" else "Enable Notification Auto-Sync",
+                                text = if (!hasSmsPermission) "Allow App Notifications" else "Enable Notification Auto-Sync",
                                 fontSize = 13.5.sp,
                                 fontWeight = FontWeight.Bold,
                                 color = ModernTonalEmerald

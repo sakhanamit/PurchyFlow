@@ -47,6 +47,9 @@ class PurchyRepository(private val dao: PurchyDao) {
     fun getActiveCount(): Flow<Int> = dao.getActiveCount()
     fun getDispatchedCount(): Flow<Int> = dao.getDispatchedCount()
 
+    fun getDistinctGrowers(): Flow<List<com.sugarcane.purchyflow.data.local.GrowerSuggestionItem>> =
+        dao.getDistinctGrowers()
+
     /**
      * Live compiled total actual netted weight from mill-weighed dispatched loads.
      */

@@ -9,6 +9,11 @@ import com.sugarcane.purchyflow.data.model.PurchyToken
 import com.sugarcane.purchyflow.data.model.TokenStatus
 import kotlinx.coroutines.flow.Flow
 
+data class GrowerSuggestionItem(
+    val growerName: String,
+    val growerCode: String
+)
+
 @Dao
 interface PurchyDao {
 
@@ -92,6 +97,18 @@ interface PurchyDao {
      */
     @Query("SELECT * FROM purchy_tokens ORDER BY status ASC, validUntilEpochMs ASC")
     suspend fun getAllTokensForExport(): List<PurchyToken>
+
+    /**
+     * Retrieves distinct grower names and codes from the database for manual entry autocomplete.
+     */
+    @Query("""
+        SELECT growerName, growerCode
+        FROM purchy_tokens
+        WHERE status != 'ARCHIVED' AND TRIM(growerName) != ''
+        GROUP BY UPPER(TRIM(growerName)), UPPER(TRIM(growerCode))
+        ORDER BY MAX(updatedAt) DESC
+    """)
+    fun getDistinctGrowers(): Flow<List<GrowerSuggestionItem>>
 
     @Query("SELECT * FROM purchy_tokens WHERE purchyNo = :purchyNo LIMIT 1")
     suspend fun getByPurchyNo(purchyNo: String): PurchyToken?
